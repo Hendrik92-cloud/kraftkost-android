@@ -1,7 +1,7 @@
 {
- "id": "wochenplan-2026-12-15",
- "titel": "Wochenplan 15.–21. Dezember + Kalorien als Obergrenze",
- "beschreibung": "Leichter gekocht (mageres Hack, wenig Öl), mehr Salat mit Fleisch, Linsen am Mittwoch, Freitagabend essen gehen. Kalorien bleiben bewusst etwas unter der Grenze, das Wochenend-Plus ist Puffer für Bier & Co. Trainingsstart Mittwoch, 16. Dezember. Ersetzt den alten Wochenplan.",
+ "id": "wochenplan-2026-12-15-v2",
+ "titel": "Wochenplan geändert: Steak am Mittwoch, Linsensuppe am Samstag",
+ "beschreibung": "Leichter gekocht (mageres Hack, wenig Öl), mehr Salat mit Fleisch, Steak am Mittwoch, Linsensuppe am Samstag, Freitagabend essen gehen. Kalorien bleiben bewusst etwas unter der Grenze, das Wochenend-Plus ist Puffer für Bier & Co. Trainingsstart Mittwoch, 16. Dezember. Ersetzt den alten Wochenplan.",
  "art": "paket",
  "einstellungen": {
   "wochenend_puffer": true,
@@ -168,81 +168,73 @@
      },
      {
       "slot": "Nachmittag",
-      "name": "Skyr mit warmen Beeren und Haferflocken",
-      "kcal": 345,
-      "protein": 37,
-      "kohlenhydrate": 39,
-      "fett": 2,
+      "name": "Körniger Frischkäse mit Tomate auf Vollkornbrot",
+      "kcal": 420,
+      "protein": 34,
+      "kohlenhydrate": 38,
+      "fett": 11,
       "zeit": "5 min",
       "zutaten": [
        {
-        "name": "Skyr natur",
-        "menge": "300 g"
+        "name": "Körniger Frischkäse",
+        "menge": "200 g"
        },
        {
-        "name": "TK-Beeren",
-        "menge": "100 g"
+        "name": "Vollkornbrot",
+        "menge": "2 Scheiben"
        },
        {
-        "name": "Haferflocken",
-        "menge": "30 g"
+        "name": "Tomate",
+        "menge": "1"
        }
       ],
-      "zubereitung": "Beeren kurz in der Mikrowelle warm machen, über den Skyr geben, Haferflocken drüber.",
+      "zubereitung": "Brot mit körnigem Frischkäse bestreichen, Tomate in Scheiben drauf, Salz und Pfeffer.",
       "nur_ich": true
      },
      {
       "slot": "Abend",
-      "name": "Linsen-Bolognese mit Vollkornspaghetti und Gurkensalat",
-      "kcal": 860,
-      "protein": 57,
-      "kohlenhydrate": 112,
-      "fett": 15,
-      "zeit": "35 min",
+      "name": "Rinderhüftsteak mit Ofenkartoffeln, Kräuterquark und Rucola-Tomaten-Salat",
+      "kcal": 700,
+      "protein": 70,
+      "kohlenhydrate": 57,
+      "fett": 19,
+      "zeit": "45 min",
       "zutaten": [
        {
-        "name": "Rinderhack 5 % Fett",
-        "menge": "400 g"
+        "name": "Rinderhüftsteak",
+        "menge": "500 g"
        },
        {
-        "name": "Rote Linsen",
-        "menge": "150 g"
+        "name": "Kartoffeln",
+        "menge": "750 g"
        },
        {
-        "name": "Vollkornspaghetti",
+        "name": "Magerquark",
         "menge": "250 g"
        },
        {
-        "name": "Passierte Tomaten",
-        "menge": "600 g"
+        "name": "Schnittlauch",
+        "menge": "1 Bund"
        },
        {
-        "name": "Zwiebeln",
-        "menge": "2"
+        "name": "Rucola",
+        "menge": "125 g"
        },
        {
-        "name": "Möhren",
-        "menge": "2"
-       },
-       {
-        "name": "Knoblauch",
-        "menge": "2 Zehen"
+        "name": "Kirschtomaten",
+        "menge": "250 g"
        },
        {
         "name": "Parmesan",
-        "menge": "30 g"
+        "menge": "25 g"
        },
        {
-        "name": "Gurke",
-        "menge": "1"
-       },
-       {
-        "name": "Naturjoghurt 1,5 %",
-        "menge": "150 g"
+        "name": "Balsamico",
+        "menge": "2 EL"
        }
       ],
-      "zubereitung": "Zwiebeln, Möhren und Knoblauch fein würfeln, mit dem Hack in 1 TL Öl krümelig braten. Linsen und passierte Tomaten mit 200 ml Wasser dazu, 15 Minuten köcheln, bis die Linsen zerfallen. Spaghetti kochen. Gurkensalat mit Joghurt, Salz und Dill. Eine kleine Portion für Donnerstag-Nachmittag zur Seite stellen.",
-      "kind_tipp": "Der Linsen-Wunsch: Die roten Linsen zerfallen in der Soße, schmeckt wie normale Bolognese."
+      "zubereitung": "Kartoffeln halbieren, mit 1 TL Öl, Salz und Rosmarin 35 Minuten bei 200 °C backen. Quark mit Schnittlauch, Salz und etwas Wasser glatt rühren. Steaks 2 bis 3 Minuten pro Seite braten, 5 Minuten ruhen lassen. Rucola und Tomaten mit Balsamico und 1 TL Öl, Parmesan drüberhobeln.",
+      "kind_tipp": "Steak in Streifen, Kartoffeln mit Quark zum Dippen."
      }
     ]
    },
@@ -272,14 +264,35 @@
      },
      {
       "slot": "Nachmittag",
-      "name": "Rest Linsen-Bolognese (kleine Portion)",
-      "kcal": 480,
-      "protein": 32,
-      "kohlenhydrate": 62,
-      "fett": 8,
-      "zeit": "aufwärmen",
-      "zutaten": [],
-      "zubereitung": "Vom Mittwochabend, kurz aufwärmen.",
+      "name": "Thunfisch-Wrap mit Frischkäse light",
+      "kcal": 395,
+      "protein": 40,
+      "kohlenhydrate": 34,
+      "fett": 7,
+      "zeit": "5 min",
+      "zutaten": [
+       {
+        "name": "Vollkorn-Wraps",
+        "menge": "1"
+       },
+       {
+        "name": "Thunfisch natur",
+        "menge": "1 Dose"
+       },
+       {
+        "name": "Frischkäse light",
+        "menge": "30 g"
+       },
+       {
+        "name": "Tomate",
+        "menge": "1"
+       },
+       {
+        "name": "Salatblätter",
+        "menge": "ein paar"
+       }
+      ],
+      "zubereitung": "Wrap mit Frischkäse bestreichen, Thunfisch, Tomate und Salat drauf, einrollen.",
       "nur_ich": true
      },
      {
@@ -371,35 +384,27 @@
      },
      {
       "slot": "Nachmittag",
-      "name": "Thunfisch-Wrap mit Frischkäse light",
-      "kcal": 395,
-      "protein": 40,
-      "kohlenhydrate": 34,
-      "fett": 7,
+      "name": "Skyr mit warmen Beeren und Haferflocken",
+      "kcal": 345,
+      "protein": 37,
+      "kohlenhydrate": 39,
+      "fett": 2,
       "zeit": "5 min",
       "zutaten": [
        {
-        "name": "Vollkorn-Wraps",
-        "menge": "1"
+        "name": "Skyr natur",
+        "menge": "300 g"
        },
        {
-        "name": "Thunfisch natur",
-        "menge": "1 Dose"
+        "name": "TK-Beeren",
+        "menge": "100 g"
        },
        {
-        "name": "Frischkäse light",
+        "name": "Haferflocken",
         "menge": "30 g"
-       },
-       {
-        "name": "Tomate",
-        "menge": "1"
-       },
-       {
-        "name": "Salatblätter",
-        "menge": "ein paar"
        }
       ],
-      "zubereitung": "Wrap mit Frischkäse bestreichen, Thunfisch, Tomate und Salat drauf, einrollen.",
+      "zubereitung": "Beeren kurz in der Mikrowelle warm machen, über den Skyr geben, Haferflocken drüber.",
       "nur_ich": true
      },
      {
@@ -466,48 +471,48 @@
      },
      {
       "slot": "Abend",
-      "name": "Rinderhüftsteak mit Ofenkartoffeln, Kräuterquark und Rucola-Tomaten-Salat",
-      "kcal": 700,
-      "protein": 70,
-      "kohlenhydrate": 57,
-      "fett": 19,
-      "zeit": "45 min",
+      "name": "Linsensuppe mit Kartoffeln und Geflügelwürstchen, dazu Vollkornbrot",
+      "kcal": 720,
+      "protein": 43,
+      "kohlenhydrate": 89,
+      "fett": 15,
+      "zeit": "60 min",
       "zutaten": [
        {
-        "name": "Rinderhüftsteak",
-        "menge": "500 g"
+        "name": "Tellerlinsen",
+        "menge": "200 g"
        },
        {
         "name": "Kartoffeln",
-        "menge": "750 g"
+        "menge": "400 g"
        },
        {
-        "name": "Magerquark",
-        "menge": "250 g"
-       },
-       {
-        "name": "Schnittlauch",
+        "name": "Suppengrün",
         "menge": "1 Bund"
        },
        {
-        "name": "Rucola",
-        "menge": "125 g"
+        "name": "Zwiebeln",
+        "menge": "1"
        },
        {
-        "name": "Kirschtomaten",
-        "menge": "250 g"
+        "name": "Gemüsebrühe",
+        "menge": "1,5 l"
        },
        {
-        "name": "Parmesan",
-        "menge": "25 g"
+        "name": "Geflügelwiener",
+        "menge": "1 Pack (5 Stück)"
        },
        {
-        "name": "Balsamico",
-        "menge": "2 EL"
+        "name": "Weißweinessig",
+        "menge": "1 EL"
+       },
+       {
+        "name": "Vollkornbrot",
+        "menge": "3 Scheiben"
        }
       ],
-      "zubereitung": "Kartoffeln halbieren, mit 1 TL Öl, Salz und Rosmarin 35 Minuten bei 200 °C backen. Quark mit Schnittlauch, Salz und etwas Wasser glatt rühren. Steaks 2 bis 3 Minuten pro Seite braten, 5 Minuten ruhen lassen. Rucola und Tomaten mit Balsamico und 1 TL Öl, Parmesan drüberhobeln.",
-      "kind_tipp": "Steak in Streifen, Kartoffeln mit Quark zum Dippen."
+      "zubereitung": "Zwiebel und Suppengrün würfeln, in 1 TL Öl andünsten. Linsen und Brühe dazu, 30 Minuten köcheln. Kartoffeln gewürfelt dazu, weitere 20 Minuten köcheln. Würstchen in Scheiben darin heiß werden lassen, mit Essig, Salz und Pfeffer abschmecken. Mit Brot servieren.",
+      "kind_tipp": "Jax' Wunsch-Linsensuppe, Würstchen in Scheiben."
      },
      {
       "slot": "Nachtisch",
