@@ -1,12 +1,13 @@
 import { db, save } from './store.js';
 import { S, addRender, busy, lastWeight, me, familyFactor, householdText, kcalFor, kcalText, planLimit, treatFor, ticker, streamInfo } from './app.js';
-import { $, $$, esc, de, num, uid, today, addDays, fmtDay, toast, WD, wdOf } from './util.js';
+import { $, $$, esc, de, num, uid, today, addDays, fmtDay, toast, armed, WD, wdOf } from './util.js';
 import { askJSON, aiMsg, hasKey, registerJob, pendingJob } from './claude.js';
 import { showBridge } from './bridge.js';
 import { logMeal } from './essen.js';
 import { addShopItems, CATS, live, removeItem, guessCat, tripFor, isLasting, shopDays, offersFresh, fetchOffers } from './einkauf.js';
 import { sumAmounts, nameKey } from './shopmath.js';
 import { scheduleTraining } from './native.js';
+import { ratingOf, canRate, rate, favorites, rejected, favoriteMeal } from './ratings.js';
 
 let sel = null, editing = null;
 /** Änderung am Plan für den Familien-Abgleich vormerken. */
@@ -47,6 +48,12 @@ function renderTrainChips() {
   });
 }
 
+function voteHTML(m, i) {
+  const r = ratingOf(m.name);
+  return `<div class="vote"><span class="small muted">${r > 0 ? 'Lieblingsrezept' : r < 0 ? 'Kommt nicht mehr in den Plan' : 'Hat’s geschmeckt?'}</span>
+    <button type="button" class="sm" data-vote="${i}" data-v="1" aria-pressed="${r > 0}" aria-label="Daumen hoch">👍</button><button type="button" class="sm" data-vote="${i}" data-v="-1" aria-pressed="${r < 0}" aria-label="Daumen runter">👎</button></div>`;
+}
+
 function mealHTML(m, i) {
   const ed = editing === m.id;
   if (ed) return `<div class="meal"><div class="tag">${esc(m.slot)}</div>
@@ -58,6 +65,7 @@ function mealHTML(m, i) {
     <div class="t">${esc(m.name)}</div>
     <div class="s">Deine Portion: E ${de(m.protein)} · K ${de(m.carbs)} · F ${de(m.fat)} g${m.time ? ' · ' + esc(m.time) : ''}</div>
     ${m.ingredients.length || m.steps ? `<details><summary>${m.solo ? 'Zutaten für dich' : 'Zutaten für alle'} und Zubereitung</summary><ul>${m.ingredients.map(z => `<li>${esc(z.amount ? z.amount + ' ' : '')}${esc(z.name)}${z.offer ? ` <span class="chip">Angebot ${esc(z.offer)}</span>` : ''}</li>`).join('')}</ul>${m.steps ? `<p class="small" style="margin-top:6px">${esc(m.steps)}</p>` : ''}${m.kidTip ? `<p class="small muted" style="margin-top:6px">Fürs Kind: ${esc(m.kidTip)}</p>` : ''}</details>` : ''}
+    ${canRate(m) ? voteHTML(m, i) : ''}
     <div class="actions"><button type="button" class="sm primary" data-eat="${i}">✓ Gegessen</button><button type="button" class="sm" data-swap="${i}">Tauschen</button><button type="button" class="sm ghost" data-edit="${i}">Ändern</button><button type="button" class="sm ghost" data-lock="${i}" aria-label="${m.locked ? 'Fixierung lösen' : 'Für nächste Planung fixieren'}">${m.locked ? '📌 Fixiert' : '📌'}</button></div>
   </div>`;
 }
@@ -96,6 +104,10 @@ function renderPlanView() {
     logMeal({ slot: m.slot, name: m.name, kcal: m.kcal, protein: m.protein, carbs: m.carbs, fat: m.fat }, d.date <= today() ? d.date : today());
     toast(`Eingetragen für ${d.date === today() ? 'heute' : fmtDay(d.date <= today() ? d.date : today())}`);
   });
+  v.querySelectorAll('[data-vote]').forEach(b => b.onclick = () => {
+    const r = rate(d.meals[+b.dataset.vote], +b.dataset.v); save();
+    toast(r > 0 ? 'Gemerkt als Lieblingsrezept' : r < 0 ? 'Kommt in neuen Plänen nicht mehr vor' : 'Bewertung zurückgenommen');
+  });
   v.querySelectorAll('[data-lock]').forEach(b => b.onclick = () => { const m = d.meals[+b.dataset.lock]; m.locked = !m.locked; touchPlan(); save(); });
   v.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => { editing = d.meals[+b.dataset.edit].id; renderPlanView(); });
   v.querySelectorAll('[data-edcancel]').forEach(b => b.onclick = () => { editing = null; renderPlanView(); });
@@ -111,6 +123,57 @@ function renderPlanView() {
     if (!sh.classList.contains('armed')) { sh.classList.add('armed'); sh.textContent = 'Wirklich schieben? Nochmal tippen'; setTimeout(() => { if (sh.isConnected) renderPlanView(); }, 4000); return; }
     shiftDinners(idx);
   };
+}
+
+/* ---------- Lieblingsrezepte ---------- */
+let placing = null, placeDay = null;
+const slotIdx = (day, slot) => day.meals.findIndex(m => m.slot === slot);
+
+function renderFavs() {
+  const F = favorites(), N = rejected(); const box = $('#mp-favs');
+  $('#mp-favsum').textContent = `Lieblingsrezepte (${F.length})`;
+  const days = (db.mealplan?.days || []).filter(d => d.date >= today());
+  const placeHTML = r => {
+    const day = days.find(d => d.date === placeDay); const old = day?.meals[slotIdx(day, r.meal.slot)];
+    return `<div class="stack" style="gap:8px"><p class="small muted">An welchem Tag?</p>
+      <div class="days" style="grid-template-columns:repeat(${Math.min(days.length, 7)},minmax(0,1fr))">${days.map(d => `<button type="button" data-fday="${d.date}" aria-pressed="${d.date === placeDay}" aria-label="${fmtDay(d.date)}"><small>${WD[wdOf(d.date)]}</small>${Number(d.date.slice(8))}</button>`).join('')}</div>
+      ${day ? `<p class="small">${old ? `Ersetzt: ${esc(old.name)}` : 'Der Platz ist noch frei.'}</p>` : ''}
+      <div class="actions"><button type="button" class="sm primary" data-fgo ${day ? '' : 'disabled'}>Einplanen</button><button type="button" class="sm ghost" data-fno>Abbrechen</button></div></div>`;
+  };
+  box.innerHTML = (F.length ? F.map((r, i) => `<div class="meal">
+      <div class="t">${esc(r.name)}</div>
+      <div class="s">${de(r.meal.kcal)} kcal · E ${de(r.meal.protein)} g${r.meal.time ? ' · ' + esc(r.meal.time) : ''}</div>
+      <details data-fdet="${esc(r.name)}"><summary>Rezept</summary><ul>${r.meal.ingredients.map(z => `<li>${esc(z.amount ? z.amount + ' ' : '')}${esc(z.name)}</li>`).join('')}</ul>${r.meal.steps ? `<p class="small" style="margin-top:6px">${esc(r.meal.steps)}</p>` : ''}${r.meal.kidTip ? `<p class="small muted" style="margin-top:6px">Fürs Kind: ${esc(r.meal.kidTip)}</p>` : ''}</details>
+      ${placing === r.name && days.length ? placeHTML(r) : `<div class="actions">${days.length ? `<button type="button" class="sm" data-fplace="${i}">Einplanen</button>` : ''}<button type="button" class="del" data-fdel="${i}">Entfernen</button></div>`}
+    </div>`).join('') + '<p class="small muted">Neue Wochenpläne bauen davon jede Woche ein, zwei Gerichte ein.</p>'
+    : '<p class="small muted">Noch keine. Tipp im Wochenplan nach dem Essen auf 👍, dann bleibt das ganze Rezept hier gespeichert und kommt in späteren Wochen wieder dran.</p>')
+    + (N.length ? `<details data-fdet="::nein"><summary>Nicht nochmal (${N.length})</summary>${N.map((r, i) => `<div class="item" style="padding-inline:0"><div class="main"><div class="t">${esc(r.name)}</div></div><button type="button" class="del" data-fback="${i}">Doch wieder</button></div>`).join('')}</details>` : '');
+
+  box.querySelectorAll('[data-fdet]').forEach(d => { d.open = openFavs.has(d.dataset.fdet); d.ontoggle = () => (d.open ? openFavs.add(d.dataset.fdet) : openFavs.delete(d.dataset.fdet)); });
+  box.querySelectorAll('[data-fplace]').forEach(b => b.onclick = () => { placing = F[+b.dataset.fplace].name; placeDay = null; renderFavs(); });
+  box.querySelectorAll('[data-fday]').forEach(b => b.onclick = () => { placeDay = b.dataset.fday; renderFavs(); });
+  box.querySelectorAll('[data-fno]').forEach(b => b.onclick = () => { placing = null; renderFavs(); });
+  box.querySelectorAll('[data-fdel]').forEach(b => b.onclick = () => { if (!armed(b)) return; rate(F[+b.dataset.fdel].meal, 1); save(); });
+  box.querySelectorAll('[data-fback]').forEach(b => b.onclick = () => { const r = N[+b.dataset.fback]; rate({ name: r.name, ingredients: [] }, -1); save(); });
+  box.querySelectorAll('[data-fgo]').forEach(b => b.onclick = () => {
+    const r = F.find(x => x.name === placing); const day = days.find(d => d.date === placeDay); if (!r || !day) return;
+    const m = { ...structuredClone(r.meal), id: uid(), locked: false }; const j = slotIdx(day, m.slot);
+    if (j >= 0) day.meals[j] = m; else day.meals.push(m);
+    placing = null; db.mealplan.shopStale = true; touchPlan(); save();
+    toast(`Eingeplant für ${fmtDay(day.date)}. Einkaufsliste danach neu erstellen.`);
+  });
+}
+const openFavs = new Set();
+
+/** Was Claude beim Planen über euren Geschmack wissen soll. */
+function tasteText() {
+  const F = favorites().slice(0, 20), N = rejected().slice(0, 30);
+  const recent = new Set((db.mealplan?.days || []).flatMap(d => d.meals.map(m => m.name)));
+  // Möglichst nicht zwei Wochen hintereinander; gibt es noch keine anderen, dürfen sie gleich wieder dran.
+  const fresh = F.filter(r => !recent.has(r.name)); const again = fresh.length ? fresh : F;
+  return (again.length ? `\nLieblingsrezepte der Familie: ${again.map(r => `"${r.name}" (${r.meal.slot}, ${Math.round(r.meal.kcal)} kcal, ${Math.round(r.meal.protein)} g Eiweiß)`).join('; ')}. Nimm davon ein bis zwei in die Woche auf, mit exakt demselben Namen, demselben Slot und denselben Nährwerten. Die übrigen Gerichte sollen neu sein und in eine ähnliche Richtung gehen.` : '')
+    + (F.length > again.length ? `\nGab es gerade erst und kam gut an, diese Woche nicht wiederholen: ${F.filter(r => recent.has(r.name)).map(r => r.name).join('; ')}.` : '')
+    + (N.length ? `\nHat nicht geschmeckt, diese und sehr ähnliche Gerichte nicht einplanen: ${N.map(r => r.name).join('; ')}.` : '');
 }
 
 /* Gekochte Mahlzeiten, die beim Verschieben mitwandern (Frühstück und Snack bleiben, die sind jeden Tag gleich). */
@@ -141,7 +204,7 @@ async function swapMeal(day, i, btn) {
     btn.textContent = 'Claude sucht …';
     try {
       const r = await askJSON(`Ersetze in einem Familien-Wochenplan diese Mahlzeit durch eine andere: ${m.slot} am ${fmtDay(day.date)} (${day.training ? 'Trainingstag' : 'Ruhetag'}), bisher "${m.name}" mit ${de(m.kcal)} kcal und ${de(m.protein)} g Eiweiß für die Portion des Erwachsenen.
-Neue Mahlzeit: gleich viele oder weniger Kalorien (höchstens +5 %) und ähnlich viel Eiweiß, familien- und kindertauglich, mit mageren Zutaten (${LEAN}), nicht eines dieser Gerichte: ${others.join(', ')}.
+Neue Mahlzeit: gleich viele oder weniger Kalorien (höchstens +5 %) und ähnlich viel Eiweiß, familien- und kindertauglich, mit mageren Zutaten (${LEAN}), nicht eines dieser Gerichte: ${others.concat(rejected().slice(0, 30).map(r => r.name)).join(', ')}.
 Haushalt: ${householdText()}. Aufwand: ${db.mealplan.effort || 'normal'}.${db.mealplan.pref ? ' Wünsche: ' + db.mealplan.pref + '.' : ''}
 Nährwerte für die Portion des Erwachsenen mit Anteil 1. Zutatenmengen für den ganzen Haushalt zusammen (${factorStr(Math.round(familyFactor() * 10) / 10)} Portionen). Mengen realistisch, Nudeln oder Reis roh etwa 70 bis 90 g pro Portion 1.
 Form: {"slot":"${m.slot}","name":"…","kcal":600,"protein":40,"kohlenhydrate":60,"fett":18,"zeit":"25 min","zutaten":[{"name":"…","menge":"…"}],"zubereitung":"2 bis 3 Sätze","kind_tipp":"optional, kurz"}`, { maxTokens: 1500 });
@@ -237,7 +300,7 @@ async function createPlan(e) {
   const locked = (db.mealplan?.days || []).flatMap(d => d.meals.filter(m => m.locked).map(m => ({ ...m, date: d.date })));
   const keep = locked.filter(m => dates.includes(m.date));
   const useOffers = $('#mp-offers').checked;
-  const liked = db.dishes.map(d => d.name).slice(0, 15);
+  const liked = db.dishes.map(d => d.name).filter(n => !/bier/i.test(n)).slice(0, 15);
   const ctx = { dates, keep, td, meals, effort, pref };
   const bridge = !hasKey();
   // Erst die Angebote, dann der Plan: Angebote dieser Woche bei Bedarf zuerst holen.
@@ -263,7 +326,7 @@ Kalorien für diese Portion: ${s.kcalGoal ? 'Die Zahl je Tag unten ist eine Ober
 Magere Zutaten bevorzugen: ${LEAN}.
 Tage:
 ${dates.map(dt => `${dt} (${WD[wdOf(dt)]}): ${td.includes(wdOf(dt)) ? 'Trainingstag' : 'Ruhetag'}${planLimit(dt) ? `, höchstens ${planLimit(dt)} kcal fürs Essen` : ''}`).join('\n')}
-Aufwand: ${effort}. Wünsche: ${pref || 'keine'}.${liked.length ? ' Gerichte, die gut ankommen: ' + liked.join(', ') + '.' : ''}
+Aufwand: ${effort}. Wünsche: ${pref || 'keine'}.${liked.length ? ' Gerichte, die gut ankommen: ' + liked.join(', ') + '.' : ''}${tasteText()}
 Kindgerecht: nicht scharf, Gemüse gern versteckt oder als Rohkost dazu; bei Bedarf ein kurzer Tipp in "kind_tipp". Mag das Kind etwas nicht, isst es ein Brot; dafür keine Extra-Gerichte planen.
 Reste und Vorkochen sinnvoll nutzen, damit der Einkauf klein bleibt. Wir kaufen bei Aldi und Kaufland.${offers ? '\nPlane andersherum: Schau zuerst, was diese Woche im Angebot ist, und zaubere daraus richtig leckere Gerichte. Die Hauptzutaten der Abendessen (Fleisch, Fisch, Gemüse) sollen möglichst aus den Angeboten kommen, Grundzutaten wie Reis, Nudeln oder Gewürze dürfen normal gekauft werden. Gib bei jeder Zutat aus dem Angebot "laden" an ("Aldi" oder "Kaufland").\nAngebote dieser Woche:\n' + offers : ''}${keep.length ? '\nDiese Mahlzeiten stehen fest und bleiben unverändert, plane drumherum: ' + keep.map(m => `${m.date} ${m.slot}: ${m.name}`).join('; ') : ''}
 Mahlzeiten, die nur der Erwachsene mit Portion 1 isst (zum Beispiel Frühstück oder Mittag zum Mitnehmen mit Zutaten, die andere nicht mögen), bekommen "nur_ich": true. Dann gelten die Zutatenmengen nur für ihn.
@@ -287,7 +350,12 @@ export function applyMealPlan(r, { dates, keep, td, meals, effort, pref, noGoal:
   const s = db.settings;
   const days = (r.tage || []).slice(0, 7).map((t, i) => {
     const dt = dates[i];
-    const ms = (t.mahlzeiten || []).map(mapMeal).filter(m => m.name);
+    // Lieblingsrezepte genau so übernehmen, wie sie geschmeckt haben (nicht bei Plänen aus dem Chat: die gelten, wie sie sind).
+    const ms = (t.mahlzeiten || []).map(mapMeal).filter(m => m.name).map(m => {
+      const f = !ctxNoGoal && favoriteMeal(m.name); if (!f) return m;
+      const offer = new Map(m.ingredients.map(z => [nameKey(z.name), z.offer]));
+      return { ...structuredClone(f), id: m.id, slot: m.slot, locked: false, ingredients: f.ingredients.map(z => ({ ...z, offer: offer.get(nameKey(z.name)) || '' })) };
+    });
     keep.filter(k => k.date === dt).forEach(k => {
       const j = ms.findIndex(m => m.slot === k.slot); const { date, ...meal } = k;
       if (j >= 0) ms[j] = meal; else ms.push(meal);
@@ -309,7 +377,7 @@ export function applyMealPlan(r, { dates, keep, td, meals, effort, pref, noGoal:
 export function initPlan() {
   $('#mp-start').value = today();
   $('#mpform').onsubmit = createPlan;
-  addRender(() => { renderHouse(); renderTrainChips(); renderPlanView(); jobHint(); });
+  addRender(() => { renderHouse(); renderTrainChips(); renderPlanView(); renderFavs(); jobHint(); });
   registerJob('wochenplan', (r, ctx) => applyMealPlan(r, ctx));
 }
 const BG = 'Claude macht euren Plan im Hintergrund fertig. Die App übernimmt ihn von selbst.';

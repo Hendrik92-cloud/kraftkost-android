@@ -1,5 +1,6 @@
-/* Abgleich von Einkaufsliste und Wochenplan zwischen Familienmitgliedern über Supabase (REST, ohne Konto). */
+/* Abgleich von Einkaufsliste, Wochenplan und Gerichte-Bewertungen zwischen Familienmitgliedern über Supabase (REST, ohne Konto). */
 import { db, save, onChange } from './store.js';
+import { mergeRatings } from './ratings.js';
 
 const cfg = () => db.settings.sync || null;
 export const connected = () => !!(cfg()?.url && cfg()?.key && cfg()?.household);
@@ -36,7 +37,8 @@ export async function push() {
   const c = cfg();
   const items = db.shop.filter(x => x.dirty);
   const plan = db.mealplan?.dirty ? db.mealplan : null;
-  if (!items.length && !plan) return;
+  const rated = !!db.ratingsDirty;
+  if (!items.length && !plan && !rated) return;
   pushing = true;
   try {
     if (items.length) {
@@ -54,6 +56,15 @@ export async function push() {
       });
       delete plan.dirty;
     }
+    if (rated) {
+      delete db.ratingsDirty; // vor dem Senden: Bewertungen währenddessen setzen es neu
+      try {
+        await rest(c, 'kk_docs?on_conflict=household,kind', {
+          method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+          body: JSON.stringify([{ household: c.household, kind: 'ratings', data: db.ratings, updated_at: Date.now() }])
+        });
+      } catch (e) { db.ratingsDirty = true; throw e; }
+    }
     db.shop = db.shop.filter(x => !(x.deleted && !x.dirty));
     setStatus({ state: 'ok', at: new Date(), msg: '' });
     save();
@@ -70,7 +81,7 @@ export async function pull() {
   try {
     const [rows, docs] = await Promise.all([
       rest(c, `kk_items?household=eq.${encodeURIComponent(c.household)}&select=*`),
-      rest(c, `kk_docs?household=eq.${encodeURIComponent(c.household)}&kind=eq.mealplan&select=*`)
+      rest(c, `kk_docs?household=eq.${encodeURIComponent(c.household)}&kind=in.(mealplan,ratings)&select=*`)
     ]);
     let changed = false;
     for (const r of rows || []) {
@@ -90,11 +101,12 @@ export async function pull() {
     if (db.shop.length !== before) changed = true;
     db.shop.forEach(x => { if (ids.has(x.id)) x.synced = true; });
 
-    const d = docs?.[0];
+    const d = docs?.find(x => x.kind === 'mealplan');
     if (d?.data && !db.mealplan?.dirty && d.updated_at > (db.mealplan?.updatedAt || 0)) {
       db.mealplan = { ...d.data, updatedAt: d.updated_at };
       changed = true;
     }
+    if (mergeRatings(docs?.find(x => x.kind === 'ratings')?.data)) changed = true;
     setStatus({ state: 'ok', at: new Date(), msg: '' });
     if (changed) save();
     // Alte gelöschte Einträge auf dem Server aufräumen

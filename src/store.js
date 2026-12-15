@@ -8,7 +8,7 @@ const IMG = id => `kraftkost/img/${id}.jpg`;
 export const defaults = () => ({
   v: 1,
   workouts: [], meals: [], weights: [], receipts: [], dishes: [], shop: [], notes: [], suppLog: {}, aiJobs: {}, activity: {},
-  plan: null, mealplan: null, offers: null,
+  plan: null, mealplan: null, offers: null, ratings: {},
   settings: {
     kcalGoal: null, proteinGoal: null,
     trainDays: [0, 2, 4], trainTime: '18:00', trainMinutes: 60, remind: false, warrantyRemind: true,

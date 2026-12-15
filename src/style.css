@@ -171,6 +171,12 @@ button:disabled{opacity:.5}
 .meal:first-child{border-top:0}
 .meal.locked{background:var(--accent-soft)}
 .meal ul{margin:0;padding-left:18px;font-size:14px}
+.vote{display:flex;align-items:center;gap:8px}
+.vote span{flex:1;min-width:0}
+.vote button{min-width:50px;font-size:18px;padding:4px 10px;background:var(--bg);border-color:transparent}
+.vote button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent)}
+.vote button[data-v="-1"][aria-pressed="true"]{background:var(--danger-soft);border-color:var(--danger)}
+#mp-favs .meal{padding-inline:0}
 .days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
 .days button{padding:6px 0;min-height:52px;display:grid;justify-items:center;gap:1px;border-radius:12px;border:0;background:var(--surface);box-shadow:var(--shadow);font-size:14px}
 .days button small{font-size:11px;color:var(--muted);font-weight:600}

@@ -27,6 +27,7 @@ Das Android-Projekt wird beim Build erzeugt (`npx cap add android` + `scripts/pa
 | `src/training.js` | Trainingsplan, Steigerung, Satzpause, Spracheingabe |
 | `src/essen.js` | Tagesprotokoll, Schätzen, Teller-Foto, Barcode (Open Food Facts) |
 | `src/plan.js` | Familien-Wochenplan: tauschen, bearbeiten, fixieren, Einkaufsliste |
+| `src/ratings.js` | Daumen hoch/runter, Lieblingsrezepte |
 | `src/einkauf.js` | Einkaufsliste, Angebotssuche per Claude-Websuche, Ladenvergleich |
 | `src/mehr.js` | Gewicht, Belege, Steuer-Export, Einstellungen, Backup |
 | `src/native.js` | Kamera, Mikrofon, Barcode, Erinnerungen, Kalender, Wecker |
