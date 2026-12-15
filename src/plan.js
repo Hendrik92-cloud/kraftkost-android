@@ -1,5 +1,5 @@
 import { db, save } from './store.js';
-import { S, addRender, busy, lastWeight, me, familyFactor, householdText, kcalFor, kcalText, ticker, streamInfo } from './app.js';
+import { S, addRender, busy, lastWeight, me, familyFactor, householdText, kcalFor, kcalText, planLimit, treatFor, ticker, streamInfo } from './app.js';
 import { $, $$, esc, de, num, uid, today, addDays, fmtDay, toast, WD, wdOf } from './util.js';
 import { askJSON, aiMsg, hasKey, registerJob, pendingJob } from './claude.js';
 import { showBridge } from './bridge.js';
@@ -21,6 +21,8 @@ const mapMeal = m => ({
   solo: !!m.nur_ich, locked: false
 });
 const factorStr = f => String(f).replace('.', ',');
+/** Magere Varianten, die Pläne und Tauschen bevorzugen. */
+const LEAN = 'Rinderhack mit höchstens 5 % Fett statt gemischtem Hack, Hähnchen- oder Putenbrust, Schweinefilet, Lachs nur gelegentlich, Kochsahne 7 % oder Frischkäse light statt Sahne, Skyr oder Magerquark statt Schmand und Crème fraîche, Light-Käse sparsam, wenig Öl (1 EL pro Pfanne), keine Panade und kein Frittiertes';
 
 function offersText() {
   const O = db.offers?.items || []; if (!O.length) return '';
@@ -72,14 +74,15 @@ function renderPlanView() {
   const idx = Math.min(P.days.length - 1, sel ?? Math.max(0, found));
   const d = P.days[idx];
   const sum = k => d.meals.reduce((s, m) => s + (m[k] || 0), 0);
-  const target = kcalFor(d.date) || P.kcalTarget;
+  const target = planLimit(d.date) || P.kcalTarget; const treat = treatFor(d.date);
   const past = P.days[P.days.length - 1].date < today();
   v.innerHTML = `<div class="card">
     <p class="small muted">${fmtDay(P.days[0].date)} bis ${fmtDay(P.days[P.days.length - 1].date)}${past ? ' · abgelaufen, Zeit für einen neuen Plan' : ''}</p>
     <div class="days">${P.days.map((x, i) => `<button type="button" data-mpd="${i}" class="${x.date === today() ? 'today' : ''}" aria-pressed="${i === idx}" aria-label="${fmtDay(x.date)}${x.training ? ', Trainingstag' : ''}"><small>${WD[wdOf(x.date)]}</small>${Number(x.date.slice(8))}${x.training ? '<i></i>' : '<small>&nbsp;</small>'}</button>`).join('')}</div>
     <p class="small muted">● = Trainingstag, an dem es etwas mehr Kohlenhydrate gibt.</p>
-    <div class="meter"><div class="lbl2"><span>${fmtDay(d.date)} · ${d.training ? 'Trainingstag' : 'Ruhetag'}</span><span class="num">${de(sum('kcal'))}${target ? ' / ' + de(target) : ''} kcal · ${de(sum('protein'))} g E</span></div>
-    <div class="bar"><div class="fill" style="width:${target ? Math.min(100, sum('kcal') / target * 100) : 0}%"></div></div></div>
+    <div class="meter"><div class="lbl2"><span>${fmtDay(d.date)} · ${d.training ? 'Trainingstag' : 'Ruhetag'}</span><span class="num">${de(sum('kcal'))}${target ? ' von max. ' + de(target) : ''} kcal · ${de(sum('protein'))} g E</span></div>
+    <div class="bar"><div class="fill" style="width:${target ? Math.min(100, sum('kcal') / target * 100) : 0}%"></div></div>
+    ${target ? `<p class="small muted" style="margin-top:4px">${target - sum('kcal') > 0 ? `${de(target - sum('kcal'))} kcal Luft` : 'Grenze erreicht'}${treat ? ` · dazu ${de(treat)} kcal Puffer für Bier & Co.` : ''}</p>` : ''}</div>
   </div>
   <div class="list">${d.meals.map(mealHTML).join('')}</div>
   ${d.date >= today() && d.meals.some(m => SHIFT.has(m.slot)) ? `<div class="card"><p class="small muted">Reste übrig oder keine Lust zu kochen? Dann rutscht das Abendessen ab ${d.date === today() ? 'heute' : fmtDay(d.date)} jeweils einen Tag nach hinten, der Plan wird einen Tag länger.</p>
@@ -138,7 +141,7 @@ async function swapMeal(day, i, btn) {
     btn.textContent = 'Claude sucht …';
     try {
       const r = await askJSON(`Ersetze in einem Familien-Wochenplan diese Mahlzeit durch eine andere: ${m.slot} am ${fmtDay(day.date)} (${day.training ? 'Trainingstag' : 'Ruhetag'}), bisher "${m.name}" mit ${de(m.kcal)} kcal und ${de(m.protein)} g Eiweiß für die Portion des Erwachsenen.
-Neue Mahlzeit: ähnliche Kalorien (±10 %) und Eiweiß, familien- und kindertauglich, nicht eines dieser Gerichte: ${others.join(', ')}.
+Neue Mahlzeit: gleich viele oder weniger Kalorien (höchstens +5 %) und ähnlich viel Eiweiß, familien- und kindertauglich, mit mageren Zutaten (${LEAN}), nicht eines dieser Gerichte: ${others.join(', ')}.
 Haushalt: ${householdText()}. Aufwand: ${db.mealplan.effort || 'normal'}.${db.mealplan.pref ? ' Wünsche: ' + db.mealplan.pref + '.' : ''}
 Nährwerte für die Portion des Erwachsenen mit Anteil 1. Zutatenmengen für den ganzen Haushalt zusammen (${factorStr(Math.round(familyFactor() * 10) / 10)} Portionen). Mengen realistisch, Nudeln oder Reis roh etwa 70 bis 90 g pro Portion 1.
 Form: {"slot":"${m.slot}","name":"…","kcal":600,"protein":40,"kohlenhydrate":60,"fett":18,"zeit":"25 min","zutaten":[{"name":"…","menge":"…"}],"zubereitung":"2 bis 3 Sätze","kind_tipp":"optional, kurz"}`, { maxTokens: 1500 });
@@ -256,9 +259,10 @@ async function createPlan(e) {
 Haushalt: ${householdText()}.
 Mahlzeiten pro Tag: ${slotsFor(meals).join(', ')}. Abends wird einmal für alle gekocht, alle essen dasselbe; keine getrennten Gerichte für einzelne Personen. Nachmittag ist eine schnelle Kleinigkeit ohne Kochen, gern auch der Rest vom Vorabend.${s.habits ? '\nFeste Gewohnheiten: ' + s.habits + ' Diese Mahlzeit jeden Tag genau so einplanen und mitzählen.' : ''}
 Trainingsziel des Erwachsenen mit Portion 1: ${db.plan?.goal || 'fit und gesund bleiben'}.${w ? ` Körpergewicht ${w} kg.` : ''}
-Tagesziel für diese Portion: ${s.kcalGoal ? kcalText() : 'keine Angabe. Wähle ein passendes, moderates Ziel und gib es in "ziel_kcal" an'}${s.proteinGoal ? `, ${de(s.proteinGoal)} g Eiweiß` : ', eiweißreich'}. An Trainingstagen etwas mehr Kohlenhydrate.
+Kalorien für diese Portion: ${s.kcalGoal ? 'Die Zahl je Tag unten ist eine Obergrenze, kein Soll. Sie muss nicht ausgeschöpft werden: Plane lieber 100 bis 250 kcal darunter und spare Kalorien über magere Zutaten statt über kleine Portionen. Satt werden ist wichtig, also viel Gemüse und Salat.' : 'keine Angabe. Wähle ein passendes, moderates Ziel und gib es in "ziel_kcal" an.'}${s.proteinGoal ? ` Eiweiß etwa ${de(s.proteinGoal)} g.` : ' Eiweißreich.'} An Trainingstagen etwas mehr Kohlenhydrate.
+Magere Zutaten bevorzugen: ${LEAN}.
 Tage:
-${dates.map(dt => `${dt} (${WD[wdOf(dt)]}): ${td.includes(wdOf(dt)) ? 'Trainingstag' : 'Ruhetag'}`).join('\n')}
+${dates.map(dt => `${dt} (${WD[wdOf(dt)]}): ${td.includes(wdOf(dt)) ? 'Trainingstag' : 'Ruhetag'}${planLimit(dt) ? `, höchstens ${planLimit(dt)} kcal fürs Essen` : ''}`).join('\n')}
 Aufwand: ${effort}. Wünsche: ${pref || 'keine'}.${liked.length ? ' Gerichte, die gut ankommen: ' + liked.join(', ') + '.' : ''}
 Kindgerecht: nicht scharf, Gemüse gern versteckt oder als Rohkost dazu; bei Bedarf ein kurzer Tipp in "kind_tipp". Mag das Kind etwas nicht, isst es ein Brot; dafür keine Extra-Gerichte planen.
 Reste und Vorkochen sinnvoll nutzen, damit der Einkauf klein bleibt. Wir kaufen bei Aldi und Kaufland.${offers ? '\nPlane andersherum: Schau zuerst, was diese Woche im Angebot ist, und zaubere daraus richtig leckere Gerichte. Die Hauptzutaten der Abendessen (Fleisch, Fisch, Gemüse) sollen möglichst aus den Angeboten kommen, Grundzutaten wie Reis, Nudeln oder Gewürze dürfen normal gekauft werden. Gib bei jeder Zutat aus dem Angebot "laden" an ("Aldi" oder "Kaufland").\nAngebote dieser Woche:\n' + offers : ''}${keep.length ? '\nDiese Mahlzeiten stehen fest und bleiben unverändert, plane drumherum: ' + keep.map(m => `${m.date} ${m.slot}: ${m.name}`).join('; ') : ''}

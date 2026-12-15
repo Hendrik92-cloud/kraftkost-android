@@ -29,10 +29,21 @@ export const kcalBase = date => {
 /** Die Hälfte der Sport-Kalorien von der Uhr darf zusätzlich gegessen werden (Uhren schätzen eher zu hoch). */
 export const sportBonus = date => Math.round((Number(db.activity?.[date]?.kcal) || 0) / 2);
 export const kcalFor = date => { const b = kcalBase(date); return b ? b + sportBonus(date) : b; };
+const isWeekend = date => { const wd = new Date(date + 'T12:00').getDay(); return wd === 0 || wd === 6; };
+/** Wochenend-Plus, das nicht fürs Essen verplant wird (Bier & Co.). 0, wenn ausgeschaltet. */
+export const treatFor = date => {
+  const s = db.settings;
+  return isWeekend(date) && s.weekendBuffer !== false && s.kcalWeekend > s.kcalGoal ? s.kcalWeekend - s.kcalGoal : 0;
+};
+/** Obergrenze fürs geplante Essen: am Wochenende ohne den Puffer. Ist eine Grenze, kein Soll. */
+export const planLimit = date => { const b = kcalBase(date); return b ? b - treatFor(date) : b; };
 export const kcalText = () => {
   const s = db.settings;
   if (!s.kcalGoal) return '';
-  return s.kcalWeekend ? `Mo–Fr ${s.kcalGoal.toLocaleString('de-DE')} kcal, Sa/So ${s.kcalWeekend.toLocaleString('de-DE')} kcal` : `${s.kcalGoal.toLocaleString('de-DE')} kcal`;
+  const n = x => x.toLocaleString('de-DE');
+  if (!s.kcalWeekend) return `${n(s.kcalGoal)} kcal`;
+  const buf = s.weekendBuffer !== false && s.kcalWeekend > s.kcalGoal;
+  return `Mo–Fr ${n(s.kcalGoal)} kcal, Sa/So ${n(s.kcalWeekend)} kcal${buf ? ` (davon ${n(s.kcalWeekend - s.kcalGoal)} Puffer für Bier & Co.)` : ''}`;
 };
 
 export const me = () => db.settings.household.find(p => p.id === 'ich') || db.settings.household[0];

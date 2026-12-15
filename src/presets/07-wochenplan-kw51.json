@@ -1,0 +1,761 @@
+{
+ "id": "wochenplan-2026-12-15",
+ "titel": "Wochenplan 15.–21. Dezember + Kalorien als Obergrenze",
+ "beschreibung": "Leichter gekocht (mageres Hack, wenig Öl), mehr Salat mit Fleisch, Linsen am Mittwoch, Freitagabend essen gehen. Kalorien bleiben bewusst etwas unter der Grenze, das Wochenend-Plus ist Puffer für Bier & Co. Trainingsstart Mittwoch, 16. Dezember. Ersetzt den alten Wochenplan.",
+ "art": "paket",
+ "einstellungen": {
+  "wochenend_puffer": true,
+  "trainingsstart": "2026-12-16"
+ },
+ "gerichte": [
+  {
+   "name": "Bier 0,5 l",
+   "kcal": 210,
+   "protein": 2,
+   "kohlenhydrate": 16,
+   "fett": 0
+  },
+  {
+   "name": "Bier 0,33 l",
+   "kcal": 140,
+   "protein": 1,
+   "kohlenhydrate": 11,
+   "fett": 0
+  },
+  {
+   "name": "Alkoholfreies Bier 0,5 l",
+   "kcal": 110,
+   "protein": 2,
+   "kohlenhydrate": 24,
+   "fett": 0
+  }
+ ],
+ "wochenplan": {
+  "art": "wochenplan",
+  "ziel_kcal": 1900,
+  "tage": [
+   {
+    "datum": "2026-12-15",
+    "mahlzeiten": [
+     {
+      "slot": "Frühstück",
+      "name": "Eiweiß-Shake mit ½ l Milch",
+      "kcal": 460,
+      "protein": 63,
+      "kohlenhydrate": 27,
+      "fett": 11,
+      "zeit": "2 min",
+      "zutaten": [
+       {
+        "name": "Eiweißpulver (ESN)",
+        "menge": "60 g"
+       },
+       {
+        "name": "Milch 1,5 %",
+        "menge": "500 ml"
+       }
+      ],
+      "zubereitung": "Wie immer.",
+      "nur_ich": true
+     },
+     {
+      "slot": "Nachmittag",
+      "name": "Körniger Frischkäse mit Gurke auf Vollkornbrot",
+      "kcal": 420,
+      "protein": 34,
+      "kohlenhydrate": 38,
+      "fett": 11,
+      "zeit": "5 min",
+      "zutaten": [
+       {
+        "name": "Körniger Frischkäse",
+        "menge": "200 g"
+       },
+       {
+        "name": "Vollkornbrot",
+        "menge": "2 Scheiben"
+       },
+       {
+        "name": "Gurke",
+        "menge": "½"
+       }
+      ],
+      "zubereitung": "Brot mit körnigem Frischkäse bestreichen, Gurke in Scheiben drauf, Salz und Pfeffer.",
+      "nur_ich": true
+     },
+     {
+      "slot": "Abend",
+      "name": "Spitzkohlsalat Asia-Style mit Teriyaki-Hähnchen und Reis",
+      "kcal": 755,
+      "protein": 69,
+      "kohlenhydrate": 89,
+      "fett": 13,
+      "zeit": "30 min",
+      "zutaten": [
+       {
+        "name": "Hähnchenbrust",
+        "menge": "600 g"
+       },
+       {
+        "name": "Spitzkohl",
+        "menge": "1 Kopf"
+       },
+       {
+        "name": "Möhren",
+        "menge": "2"
+       },
+       {
+        "name": "Frühlingszwiebeln",
+        "menge": "1 Bund"
+       },
+       {
+        "name": "Reis",
+        "menge": "180 g"
+       },
+       {
+        "name": "Sojasoße",
+        "menge": "5 EL"
+       },
+       {
+        "name": "Honig",
+        "menge": "2 EL"
+       },
+       {
+        "name": "Limette",
+        "menge": "1"
+       },
+       {
+        "name": "Sesamöl",
+        "menge": "1 EL"
+       },
+       {
+        "name": "Sesam",
+        "menge": "15 g"
+       },
+       {
+        "name": "Ingwer",
+        "menge": "1 Stück"
+       }
+      ],
+      "zubereitung": "Spitzkohl fein hobeln, Möhren raspeln, mit Sojasoße, Limettensaft, 1 TL Honig, Sesamöl und geriebenem Ingwer verkneten und ziehen lassen. Reis kochen. Hähnchen in Streifen in einer beschichteten Pfanne fast ohne Öl braten, mit 2 EL Sojasoße und 1 EL Honig glasieren. Mit Frühlingszwiebeln und geröstetem Sesam servieren.",
+      "kind_tipp": "Hähnchen-Streifen mit Reis, Salat ohne Ingwer zur Seite."
+     }
+    ]
+   },
+   {
+    "datum": "2026-12-16",
+    "mahlzeiten": [
+     {
+      "slot": "Frühstück",
+      "name": "Eiweiß-Shake mit ½ l Milch",
+      "kcal": 460,
+      "protein": 63,
+      "kohlenhydrate": 27,
+      "fett": 11,
+      "zeit": "2 min",
+      "zutaten": [
+       {
+        "name": "Eiweißpulver (ESN)",
+        "menge": "60 g"
+       },
+       {
+        "name": "Milch 1,5 %",
+        "menge": "500 ml"
+       }
+      ],
+      "zubereitung": "Wie immer.",
+      "nur_ich": true
+     },
+     {
+      "slot": "Nachmittag",
+      "name": "Skyr mit warmen Beeren und Haferflocken",
+      "kcal": 345,
+      "protein": 37,
+      "kohlenhydrate": 39,
+      "fett": 2,
+      "zeit": "5 min",
+      "zutaten": [
+       {
+        "name": "Skyr natur",
+        "menge": "300 g"
+       },
+       {
+        "name": "TK-Beeren",
+        "menge": "100 g"
+       },
+       {
+        "name": "Haferflocken",
+        "menge": "30 g"
+       }
+      ],
+      "zubereitung": "Beeren kurz in der Mikrowelle warm machen, über den Skyr geben, Haferflocken drüber.",
+      "nur_ich": true
+     },
+     {
+      "slot": "Abend",
+      "name": "Linsen-Bolognese mit Vollkornspaghetti und Gurkensalat",
+      "kcal": 860,
+      "protein": 57,
+      "kohlenhydrate": 112,
+      "fett": 15,
+      "zeit": "35 min",
+      "zutaten": [
+       {
+        "name": "Rinderhack 5 % Fett",
+        "menge": "400 g"
+       },
+       {
+        "name": "Rote Linsen",
+        "menge": "150 g"
+       },
+       {
+        "name": "Vollkornspaghetti",
+        "menge": "250 g"
+       },
+       {
+        "name": "Passierte Tomaten",
+        "menge": "600 g"
+       },
+       {
+        "name": "Zwiebeln",
+        "menge": "2"
+       },
+       {
+        "name": "Möhren",
+        "menge": "2"
+       },
+       {
+        "name": "Knoblauch",
+        "menge": "2 Zehen"
+       },
+       {
+        "name": "Parmesan",
+        "menge": "30 g"
+       },
+       {
+        "name": "Gurke",
+        "menge": "1"
+       },
+       {
+        "name": "Naturjoghurt 1,5 %",
+        "menge": "150 g"
+       }
+      ],
+      "zubereitung": "Zwiebeln, Möhren und Knoblauch fein würfeln, mit dem Hack in 1 TL Öl krümelig braten. Linsen und passierte Tomaten mit 200 ml Wasser dazu, 15 Minuten köcheln, bis die Linsen zerfallen. Spaghetti kochen. Gurkensalat mit Joghurt, Salz und Dill. Eine kleine Portion für Donnerstag-Nachmittag zur Seite stellen.",
+      "kind_tipp": "Der Linsen-Wunsch: Die roten Linsen zerfallen in der Soße, schmeckt wie normale Bolognese."
+     }
+    ]
+   },
+   {
+    "datum": "2026-12-17",
+    "mahlzeiten": [
+     {
+      "slot": "Frühstück",
+      "name": "Eiweiß-Shake mit ½ l Milch",
+      "kcal": 460,
+      "protein": 63,
+      "kohlenhydrate": 27,
+      "fett": 11,
+      "zeit": "2 min",
+      "zutaten": [
+       {
+        "name": "Eiweißpulver (ESN)",
+        "menge": "60 g"
+       },
+       {
+        "name": "Milch 1,5 %",
+        "menge": "500 ml"
+       }
+      ],
+      "zubereitung": "Wie immer.",
+      "nur_ich": true
+     },
+     {
+      "slot": "Nachmittag",
+      "name": "Rest Linsen-Bolognese (kleine Portion)",
+      "kcal": 480,
+      "protein": 32,
+      "kohlenhydrate": 62,
+      "fett": 8,
+      "zeit": "aufwärmen",
+      "zutaten": [],
+      "zubereitung": "Vom Mittwochabend, kurz aufwärmen.",
+      "nur_ich": true
+     },
+     {
+      "slot": "Abend",
+      "name": "Griechischer Bauernsalat mit Schweinefilet-Gyros, Skyr-Tzatziki und Pita",
+      "kcal": 720,
+      "protein": 69,
+      "kohlenhydrate": 54,
+      "fett": 22,
+      "zeit": "30 min",
+      "zutaten": [
+       {
+        "name": "Schweinefilet",
+        "menge": "500 g"
+       },
+       {
+        "name": "Gyrosgewürz",
+        "menge": "2 TL"
+       },
+       {
+        "name": "Römersalatherzen",
+        "menge": "2"
+       },
+       {
+        "name": "Gurken",
+        "menge": "2"
+       },
+       {
+        "name": "Tomaten",
+        "menge": "4"
+       },
+       {
+        "name": "Paprika",
+        "menge": "1"
+       },
+       {
+        "name": "Rote Zwiebel",
+        "menge": "1"
+       },
+       {
+        "name": "Feta light",
+        "menge": "100 g"
+       },
+       {
+        "name": "Schwarze Oliven",
+        "menge": "1 kleines Glas"
+       },
+       {
+        "name": "Skyr natur",
+        "menge": "250 g"
+       },
+       {
+        "name": "Knoblauch",
+        "menge": "1 Zehe"
+       },
+       {
+        "name": "Vollkorn-Pita",
+        "menge": "3"
+       }
+      ],
+      "zubereitung": "Schweinefilet in dünne Streifen schneiden, mit Gyrosgewürz und 1 TL Öl scharf anbraten. Salat, Gurke, Tomaten, Paprika und Zwiebel grob schneiden, Feta drüberbröseln, Oliven dazu, mit Essig und 1 TL Öl anmachen. Tzatziki: Skyr mit geriebener Gurke, Knoblauch und Salz. Pita kurz aufbacken.",
+      "kind_tipp": "Gyros in die Pita mit etwas Tzatziki, Gurke und Tomate als Rohkost."
+     }
+    ]
+   },
+   {
+    "datum": "2026-12-18",
+    "mahlzeiten": [
+     {
+      "slot": "Frühstück",
+      "name": "Eiweiß-Shake mit ½ l Milch",
+      "kcal": 460,
+      "protein": 63,
+      "kohlenhydrate": 27,
+      "fett": 11,
+      "zeit": "2 min",
+      "zutaten": [
+       {
+        "name": "Eiweißpulver (ESN)",
+        "menge": "60 g"
+       },
+       {
+        "name": "Milch 1,5 %",
+        "menge": "500 ml"
+       }
+      ],
+      "zubereitung": "Wie immer.",
+      "nur_ich": true
+     },
+     {
+      "slot": "Nachmittag",
+      "name": "Thunfisch-Wrap mit Frischkäse light",
+      "kcal": 395,
+      "protein": 40,
+      "kohlenhydrate": 34,
+      "fett": 7,
+      "zeit": "5 min",
+      "zutaten": [
+       {
+        "name": "Vollkorn-Wraps",
+        "menge": "1"
+       },
+       {
+        "name": "Thunfisch natur",
+        "menge": "1 Dose"
+       },
+       {
+        "name": "Frischkäse light",
+        "menge": "30 g"
+       },
+       {
+        "name": "Tomate",
+        "menge": "1"
+       },
+       {
+        "name": "Salatblätter",
+        "menge": "ein paar"
+       }
+      ],
+      "zubereitung": "Wrap mit Frischkäse bestreichen, Thunfisch, Tomate und Salat drauf, einrollen.",
+      "nur_ich": true
+     },
+     {
+      "slot": "Abend",
+      "name": "Essen gehen",
+      "kcal": 0,
+      "protein": 0,
+      "kohlenhydrate": 0,
+      "fett": 0,
+      "zeit": "",
+      "zutaten": [],
+      "zubereitung": "Heute wird nicht gekocht. Trag hinterher unter Essen ein, was du hattest. Bis zur Grenze sind gut 1.000 kcal Luft."
+     }
+    ]
+   },
+   {
+    "datum": "2026-12-19",
+    "mahlzeiten": [
+     {
+      "slot": "Frühstück",
+      "name": "Eiweiß-Shake mit ½ l Milch",
+      "kcal": 460,
+      "protein": 63,
+      "kohlenhydrate": 27,
+      "fett": 11,
+      "zeit": "2 min",
+      "zutaten": [
+       {
+        "name": "Eiweißpulver (ESN)",
+        "menge": "60 g"
+       },
+       {
+        "name": "Milch 1,5 %",
+        "menge": "500 ml"
+       }
+      ],
+      "zubereitung": "Wie immer.",
+      "nur_ich": true
+     },
+     {
+      "slot": "Nachmittag",
+      "name": "Körniger Frischkäse mit Tomate auf Knäckebrot",
+      "kcal": 300,
+      "protein": 28,
+      "kohlenhydrate": 20,
+      "fett": 9,
+      "zeit": "5 min",
+      "zutaten": [
+       {
+        "name": "Körniger Frischkäse",
+        "menge": "200 g"
+       },
+       {
+        "name": "Knäckebrot",
+        "menge": "2 Scheiben"
+       },
+       {
+        "name": "Tomate",
+        "menge": "1"
+       }
+      ],
+      "zubereitung": "Knäckebrot mit körnigem Frischkäse, Tomatenscheiben, Salz und Pfeffer.",
+      "nur_ich": true
+     },
+     {
+      "slot": "Abend",
+      "name": "Rinderhüftsteak mit Ofenkartoffeln, Kräuterquark und Rucola-Tomaten-Salat",
+      "kcal": 700,
+      "protein": 70,
+      "kohlenhydrate": 57,
+      "fett": 19,
+      "zeit": "45 min",
+      "zutaten": [
+       {
+        "name": "Rinderhüftsteak",
+        "menge": "500 g"
+       },
+       {
+        "name": "Kartoffeln",
+        "menge": "750 g"
+       },
+       {
+        "name": "Magerquark",
+        "menge": "250 g"
+       },
+       {
+        "name": "Schnittlauch",
+        "menge": "1 Bund"
+       },
+       {
+        "name": "Rucola",
+        "menge": "125 g"
+       },
+       {
+        "name": "Kirschtomaten",
+        "menge": "250 g"
+       },
+       {
+        "name": "Parmesan",
+        "menge": "25 g"
+       },
+       {
+        "name": "Balsamico",
+        "menge": "2 EL"
+       }
+      ],
+      "zubereitung": "Kartoffeln halbieren, mit 1 TL Öl, Salz und Rosmarin 35 Minuten bei 200 °C backen. Quark mit Schnittlauch, Salz und etwas Wasser glatt rühren. Steaks 2 bis 3 Minuten pro Seite braten, 5 Minuten ruhen lassen. Rucola und Tomaten mit Balsamico und 1 TL Öl, Parmesan drüberhobeln.",
+      "kind_tipp": "Steak in Streifen, Kartoffeln mit Quark zum Dippen."
+     },
+     {
+      "slot": "Nachtisch",
+      "name": "Schoko-Quarkcreme mit Banane",
+      "kcal": 205,
+      "protein": 20,
+      "kohlenhydrate": 23,
+      "fett": 2,
+      "zeit": "5 min",
+      "zutaten": [
+       {
+        "name": "Magerquark",
+        "menge": "350 g"
+       },
+       {
+        "name": "Backkakao",
+        "menge": "2 EL"
+       },
+       {
+        "name": "Bananen",
+        "menge": "1"
+       },
+       {
+        "name": "Honig",
+        "menge": "1 EL"
+       },
+       {
+        "name": "Milch 1,5 %",
+        "menge": "100 ml"
+       }
+      ],
+      "zubereitung": "Quark mit Milch, Kakao und Honig cremig rühren, Bananenscheiben drauf.",
+      "kind_tipp": "Kommt sicher gut an."
+     }
+    ]
+   },
+   {
+    "datum": "2026-12-20",
+    "mahlzeiten": [
+     {
+      "slot": "Frühstück",
+      "name": "Eiweiß-Shake mit ½ l Milch",
+      "kcal": 460,
+      "protein": 63,
+      "kohlenhydrate": 27,
+      "fett": 11,
+      "zeit": "2 min",
+      "zutaten": [
+       {
+        "name": "Eiweißpulver (ESN)",
+        "menge": "60 g"
+       },
+       {
+        "name": "Milch 1,5 %",
+        "menge": "500 ml"
+       }
+      ],
+      "zubereitung": "Wie immer.",
+      "nur_ich": true
+     },
+     {
+      "slot": "Nachmittag",
+      "name": "Eiweiß-Pfannkuchen mit Apfelmus (für alle)",
+      "kcal": 390,
+      "protein": 22,
+      "kohlenhydrate": 50,
+      "fett": 10,
+      "zeit": "20 min",
+      "zutaten": [
+       {
+        "name": "Eier",
+        "menge": "3"
+       },
+       {
+        "name": "Dinkelmehl",
+        "menge": "100 g"
+       },
+       {
+        "name": "Milch 1,5 %",
+        "menge": "250 ml"
+       },
+       {
+        "name": "Magerquark",
+        "menge": "125 g"
+       },
+       {
+        "name": "Apfelmus",
+        "menge": "1 Glas"
+       }
+      ],
+      "zubereitung": "Eier, Mehl, Milch und Quark glatt rühren, 10 Minuten quellen lassen. In einer beschichteten Pfanne mit wenig Öl dünne Pfannkuchen backen, mit Apfelmus servieren.",
+      "kind_tipp": "Sein Sonntags-Highlight."
+     },
+     {
+      "slot": "Abend",
+      "name": "Feldsalat mit Apfel und Walnüssen, dazu Rinder-Frikadellen aus dem Ofen",
+      "kcal": 750,
+      "protein": 55,
+      "kohlenhydrate": 65,
+      "fett": 26,
+      "zeit": "40 min",
+      "zutaten": [
+       {
+        "name": "Rinderhack 5 % Fett",
+        "menge": "500 g"
+       },
+       {
+        "name": "Eier",
+        "menge": "1"
+       },
+       {
+        "name": "Haferflocken",
+        "menge": "40 g"
+       },
+       {
+        "name": "Zwiebeln",
+        "menge": "1"
+       },
+       {
+        "name": "Senf",
+        "menge": "1 TL"
+       },
+       {
+        "name": "Feldsalat",
+        "menge": "150 g"
+       },
+       {
+        "name": "Äpfel",
+        "menge": "2"
+       },
+       {
+        "name": "Walnüsse",
+        "menge": "30 g"
+       },
+       {
+        "name": "Naturjoghurt 1,5 %",
+        "menge": "100 g"
+       },
+       {
+        "name": "Vollkornbaguette",
+        "menge": "1"
+       }
+      ],
+      "zubereitung": "Hack mit Ei, Haferflocken, fein gewürfelter Zwiebel, Senf, Salz und Pfeffer verkneten, kleine Frikadellen formen und 20 Minuten bei 200 °C auf Backpapier backen, ohne Öl. Feldsalat mit Apfelspalten und gerösteten Walnüssen, Dressing aus Joghurt, Senf, Honig und 1 TL Öl. Baguette dazu.",
+      "kind_tipp": "Frikadellen mit Baguette, Apfelspalten als Rohkost."
+     }
+    ]
+   },
+   {
+    "datum": "2026-12-21",
+    "mahlzeiten": [
+     {
+      "slot": "Frühstück",
+      "name": "Eiweiß-Shake mit ½ l Milch",
+      "kcal": 460,
+      "protein": 63,
+      "kohlenhydrate": 27,
+      "fett": 11,
+      "zeit": "2 min",
+      "zutaten": [
+       {
+        "name": "Eiweißpulver (ESN)",
+        "menge": "60 g"
+       },
+       {
+        "name": "Milch 1,5 %",
+        "menge": "500 ml"
+       }
+      ],
+      "zubereitung": "Wie immer.",
+      "nur_ich": true
+     },
+     {
+      "slot": "Nachmittag",
+      "name": "Körniger Frischkäse mit Paprika auf Vollkornbrot",
+      "kcal": 420,
+      "protein": 34,
+      "kohlenhydrate": 38,
+      "fett": 11,
+      "zeit": "5 min",
+      "zutaten": [
+       {
+        "name": "Körniger Frischkäse",
+        "menge": "200 g"
+       },
+       {
+        "name": "Vollkornbrot",
+        "menge": "2 Scheiben"
+       },
+       {
+        "name": "Paprika",
+        "menge": "½"
+       }
+      ],
+      "zubereitung": "Brot mit körnigem Frischkäse bestreichen, Paprika in Scheiben drauf, Salz und Pfeffer.",
+      "nur_ich": true
+     },
+     {
+      "slot": "Abend",
+      "name": "Vollkornpenne mit Thunfisch-Tomatensoße, Zucchini und Feta, dazu Gurkensalat",
+      "kcal": 735,
+      "protein": 50,
+      "kohlenhydrate": 85,
+      "fett": 13,
+      "zeit": "25 min",
+      "zutaten": [
+       {
+        "name": "Vollkornpenne",
+        "menge": "250 g"
+       },
+       {
+        "name": "Thunfisch natur",
+        "menge": "2 Dosen"
+       },
+       {
+        "name": "Passierte Tomaten",
+        "menge": "500 g"
+       },
+       {
+        "name": "Zucchini",
+        "menge": "2"
+       },
+       {
+        "name": "Zwiebeln",
+        "menge": "1"
+       },
+       {
+        "name": "Knoblauch",
+        "menge": "1 Zehe"
+       },
+       {
+        "name": "Feta light",
+        "menge": "75 g"
+       },
+       {
+        "name": "Gurke",
+        "menge": "1"
+       },
+       {
+        "name": "Naturjoghurt 1,5 %",
+        "menge": "150 g"
+       }
+      ],
+      "zubereitung": "Penne kochen. Zwiebel, Knoblauch und gewürfelte Zucchini in 1 TL Öl anbraten, passierte Tomaten dazu, 10 Minuten köcheln, Thunfisch unterheben. Mit Penne mischen, Feta drüberbröseln. Gurkensalat mit Joghurt.",
+      "kind_tipp": "Zucchini klein würfeln, dann fällt sie in der Soße kaum auf."
+     }
+    ]
+   }
+  ]
+ }
+}

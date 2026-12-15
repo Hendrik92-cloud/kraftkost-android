@@ -64,12 +64,20 @@ function matches(name) {
   return o.filter(x => { const n = String(x.name).toLowerCase(); return ws.some(w => n.includes(w)); }).sort((a, b) => a.price - b.price).slice(0, 3);
 }
 
+let tripDay = null;
 function renderShop() {
+  const t0 = today();
+  // Was bei einem vergangenen Einkauf liegen geblieben ist, ist jetzt fällig: auf heute legen.
+  let rolled = 0;
+  live().forEach(x => { if (!x.done && x.trip && x.trip < t0) { x.trip = t0; touch(x); rolled++; } });
+  if (rolled) save();
   const all = live();
-  // Einkaufs-Auswahl: der nächste anstehende Einkauf, sonst der letzte
-  const trips = [...new Set(all.map(x => x.trip).filter(Boolean))].sort();
-  if (tripSel !== 'alle' && !trips.includes(tripSel)) tripSel = trips.find(t => t >= today()) || trips[trips.length - 1] || null;
-  $('#s-trips').hidden = trips.length < 2 && !(trips[0] && trips[0] < today());
+  // Einkäufe zur Auswahl: heute und kommende; vergangene nur noch unter „Alle“.
+  const trips = [...new Set(all.map(x => x.trip).filter(t => t && t >= t0))].sort();
+  // Neuer Tag: Auswahl zurücksetzen, damit oben nicht der Einkauf von gestern steht.
+  if (tripDay !== t0) { tripDay = t0; if (tripSel !== 'alle') tripSel = null; }
+  if (tripSel !== 'alle' && !trips.includes(tripSel)) tripSel = trips[0] || null;
+  $('#s-trips').hidden = trips.length < 2;
   $('#s-trips').innerHTML = trips.map(t => `<button type="button" data-trip="${t}" aria-pressed="${tripSel === t}">${t === today() ? 'Heute' : tripLabel(t)} · ${all.filter(x => x.trip === t && !x.done).length}</button>`).join('') + `<button type="button" data-trip="alle" aria-pressed="${tripSel === 'alle'}">Alle</button>`
     + (tripSel && tripSel !== 'alle' && tripSel !== today() && all.some(x => !x.done && x.trip === tripSel) ? `<button type="button" id="s-today">Auf heute legen</button>` : '');
   $$('[data-trip]').forEach(b => b.onclick = () => { tripSel = b.dataset.trip; renderShop(); });
@@ -79,7 +87,7 @@ function renderShop() {
     xs.forEach(x => { x.trip = today(); touch(x); });
     tripSel = today(); save(); renderShop(); toast(`${xs.length} ${xs.length === 1 ? 'Sache' : 'Sachen'} auf heute gelegt`);
   };
-  const it = tripSel && tripSel !== 'alle' ? all.filter(x => !x.trip || x.trip === tripSel) : all;
+  const it = tripSel && tripSel !== 'alle' ? all.filter(x => !x.trip || x.trip === tripSel) : tripSel === 'alle' ? all : all.filter(x => !x.trip || x.trip >= t0 || !x.done);
   const box = $('#s-list');
   if (!it.length) { box.innerHTML = '<div class="empty">Die Liste ist leer. Sprich oder tipp oben etwas ein, oder lass sie aus dem Wochenplan erstellen.</div>'; }
   else {

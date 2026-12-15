@@ -1,5 +1,5 @@
 import { db, save } from './store.js';
-import { S, addRender, busy, kcalFor, sportBonus } from './app.js';
+import { S, addRender, busy, kcalFor, sportBonus, treatFor } from './app.js';
 import { Capacitor } from '@capacitor/core';
 import { connectHealth, syncHealth } from './health.js';
 import { $, $$, esc, de, num, uid, today, fmtDay, toast, armed } from './util.js';
@@ -36,7 +36,7 @@ function renderMeals() {
     : `<div class="bignum"><b class="kcal">${de(-left)}</b><span>kcal über dem Ziel</span></div>`;
   $('#m-summary').innerHTML = `<h3>${S.day === today() ? 'Heute' : fmtDay(S.day)}</h3>` + big +
     meter('Kalorien', kcal, goal, 'kcal', '') + meter('Eiweiß', protein, g.proteinGoal, 'g', 'p') +
-    `<p class="small muted">Kohlenhydrate ${de(carbs)} g · Fett ${de(fat)} g${!goal ? ' · Tagesziele legst du über das Zahnrad fest.' : ''}</p>`;
+    `<p class="small muted">Kohlenhydrate ${de(carbs)} g · Fett ${de(fat)} g${!goal ? ' · Tagesziele legst du über das Zahnrad fest.' : ''}${treatFor(S.day) ? ` · Davon ${de(treatFor(S.day))} kcal Puffer fürs Wochenende, z. B. für ein Bier` : ''}</p>`;
   $('#m-list').innerHTML = M.length ? '<div class="list">' + SLOTS.map(sl => {
     const xs = M.filter(m => m.slot === sl); if (!xs.length) return '';
     return `<div class="group-h"><span>${sl}</span><span class="num">${de(xs.reduce((s, m) => s + (m.kcal || 0), 0))} kcal</span></div>` +

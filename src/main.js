@@ -41,9 +41,10 @@ function showTab(t, push = true) {
   if ((t === 'einkauf' || t === 'plan') && connected()) pull();
 }
 
+let shownToday = null;
 function setDay(d) {
   S.day = d; resetPlanSel();
-  const t = today();
+  const t = today(); shownToday = t;
   $('#todaydate').textContent = new Date().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' });
   $('#daylabel').textContent = d === t ? 'Heute' : fmtDay(d);
   $('#todaybtn').hidden = d === t;
@@ -95,7 +96,7 @@ async function boot() {
   if (isNative) {
     App.addListener('pause', () => flush());
     // Nach Mitternacht wieder auf „Heute“ springen, wenn vorher „Heute“ offen war.
-    App.addListener('resume', () => { if (S.day < today() && $('#todaybtn').hidden) setDay(today()); else renderAll(); if (connected()) pull(); });
+    App.addListener('resume', () => { if (!dayCheck()) renderAll(); if (connected()) pull(); });
     App.addListener('backButton', () => {
       const open = document.querySelector('details[open]');
       if (history.length) showTab(history.pop(), false);
@@ -128,6 +129,16 @@ async function boot() {
   showPresets();
   showTab('training', false);
   setDay(today());
+  // Datum oben aktuell halten, auch wenn die App über Nacht offen bleibt oder das Zurückkehren verpasst wird.
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') dayCheck(); });
+  setInterval(dayCheck, 60000);
+}
+
+/** Neuer Tag? Dann Datum oben erneuern und von „Heute“ auf den neuen Tag springen. Gibt true zurück, wenn neu gezeichnet wurde. */
+function dayCheck() {
+  const t = today(); if (t === shownToday) return false;
+  setDay(S.day === shownToday ? t : S.day);
+  return true;
 }
 
 boot();

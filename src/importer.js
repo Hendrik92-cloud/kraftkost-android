@@ -19,6 +19,8 @@ function applySettings(e) {
   }
   if (num(e.kcal)) { s.kcalGoal = num(e.kcal); done.push('Kalorienziel'); }
   if (num(e.kcal_wochenende)) { s.kcalWeekend = num(e.kcal_wochenende); }
+  if (typeof e.wochenend_puffer === 'boolean') { s.weekendBuffer = e.wochenend_puffer; done.push('Wochenend-Puffer'); }
+  if (/^\d{4}-\d{2}-\d{2}$/.test(e.trainingsstart || '') && db.plan) { db.plan.start = e.trainingsstart; done.push('Trainingsstart'); }
   // Vorlieben im Haushalt: {"ich": {"mag": "…"}, "frau": {"mag_nicht": "…"}}
   if (e.vorlieben) for (const [id, v] of Object.entries(e.vorlieben)) {
     const p = s.household.find(x => x.id === id); if (!p) continue;
