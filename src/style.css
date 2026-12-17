@@ -152,6 +152,22 @@ button:disabled{opacity:.5}
 .ex.logged .t{color:var(--muted)}
 .ex.logged .t::before{content:"✓ ";color:var(--ok);font-weight:700}
 .ex details.full .stack{background:var(--bg);border-radius:var(--r-sm);padding:12px}
+.ex.haspic{grid-template-columns:60px minmax(0,1fr)}
+.ex.haspic>.actions{grid-column:1/-1;justify-content:stretch!important}
+.ex.haspic>.actions .primary{flex:1}
+.thumb{width:60px;height:60px;min-height:0;padding:4px;background:#fff;border-color:var(--line);overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:contain;display:block}
+.pics{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+figure{margin:0;background:#fff;color:#2b2b2b;border-radius:var(--r-sm);padding:8px;display:grid;gap:4px;min-width:0}
+figure img{width:100%;height:170px;object-fit:contain;display:block}
+figcaption{font-size:12.5px;font-weight:600;text-align:center;line-height:1.25}
+.achtung{display:grid;gap:8px;border:1.5px solid var(--danger);border-radius:var(--r-sm);padding:10px}
+.achtung>b{color:var(--danger);font-family:var(--display);font-size:18px;text-transform:uppercase;letter-spacing:.05em}
+.achtung figure.bad figcaption{color:#B3202C}
+.achtung ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.achtung li{display:grid;gap:1px}
+.achtung .no{font-weight:600}
+.achtung .yes{color:var(--ok)}
 .stepper{display:grid;gap:8px;background:var(--bg);border-radius:var(--r-sm);padding:12px}
 .steprow{display:grid;grid-template-columns:52px 64px minmax(0,1fr) 64px;gap:8px;align-items:center}
 .steprow span{font-size:13px;font-weight:600;color:var(--muted)}
