@@ -211,9 +211,9 @@ function logEx(ex, sets, reps, kg, planDay, deload) {
 }
 
 const yt = n => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(n + ' richtig ausführen');
-const picHTML = (p, cls = '') => p.src ? `<figure class="${cls}"><img src="${p.src}" alt="${esc(p.cap)}" loading="lazy"><figcaption>${esc(p.cap)}</figcaption></figure>` : '';
+const picHTML = (p, cls = '') => p.src ? `<figure class="${cls}"><img src="${p.src}" alt="${esc(p.cap)}"><figcaption>${esc(p.cap)}</figcaption></figure>` : '';
 function mediaHTML(m) {
-  return `<div class="pics">${m.pics.map(p => picHTML(p)).join('')}</div>${m.note ? `<p class="muted">${esc(m.note)}</p>` : ''}
+  return `<div class="pics ${m.pics.length > 1 ? 'zwei' : ''}">${m.pics.map(p => picHTML(p)).join('')}</div>
     <div class="achtung"><b>Achtung</b>${picHTML(m.bad, 'bad')}<ul>${m.warn.map(([no, yes]) => `<li><span class="no">✗ ${esc(no)}</span><span class="yes">✓ ${esc(yes)}</span></li>`).join('')}</ul></div>`;
 }
 function howHTML(x, i, m) {

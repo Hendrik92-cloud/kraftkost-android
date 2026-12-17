@@ -152,15 +152,20 @@ button:disabled{opacity:.5}
 .ex.logged .t{color:var(--muted)}
 .ex.logged .t::before{content:"✓ ";color:var(--ok);font-weight:700}
 .ex details.full .stack{background:var(--bg);border-radius:var(--r-sm);padding:12px}
-.ex.haspic{grid-template-columns:60px minmax(0,1fr)}
+.ex.haspic{grid-template-columns:84px minmax(0,1fr)}
 .ex.haspic>.actions{grid-column:1/-1;justify-content:stretch!important}
 .ex.haspic>.actions .primary{flex:1}
-.thumb{width:60px;height:60px;min-height:0;padding:4px;background:#fff;border-color:var(--line);overflow:hidden}
-.thumb img{width:100%;height:100%;object-fit:contain;display:block}
-.pics{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
-figure{margin:0;background:#fff;color:#2b2b2b;border-radius:var(--r-sm);padding:8px;display:grid;gap:4px;min-width:0}
-figure img{width:100%;height:170px;object-fit:contain;display:block}
-figcaption{font-size:12.5px;font-weight:600;text-align:center;line-height:1.25}
+.thumb{width:84px;height:74px;min-height:0;padding:0;background:#edeff3;border-color:var(--line);overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.15)}
+.pics{display:grid}
+figure{margin:0;background:#edeff3;color:#1d2027;border-radius:var(--r-sm);overflow:hidden;display:grid;min-width:0}
+figure img{width:100%;aspect-ratio:8/7;object-fit:cover;display:block}
+figcaption{font-size:14px;font-weight:600;text-align:center;line-height:1.25;padding:2px 8px 10px}
+/* Start und Ende wechseln sich im selben Bild ab */
+.pics.zwei>figure{grid-area:1/1}
+.pics.zwei>figure:last-child{animation:wechsel 3.6s infinite}
+@keyframes wechsel{0%,44%{opacity:0}50%,94%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion: reduce){.pics.zwei{gap:8px}.pics.zwei>figure{grid-area:auto}.pics.zwei>figure:last-child{animation:none}}
 .achtung{display:grid;gap:8px;border:1.5px solid var(--danger);border-radius:var(--r-sm);padding:10px}
 .achtung>b{color:var(--danger);font-family:var(--display);font-size:18px;text-transform:uppercase;letter-spacing:.05em}
 .achtung figure.bad figcaption{color:#B3202C}

@@ -1,7 +1,8 @@
-/* Bilder und „Achtung“-Hinweise zu den Übungen, außerdem welche Übungen ohne Geräte zu Hause gehen.
+/* Die Bilder sind fest in die App eingebettet (?inline): Nachgeladene Bilddateien zeigte das Handy nach einem stillen Update nicht an.
+   Bilder und „Achtung“-Hinweise zu den Übungen, außerdem welche Übungen ohne Geräte zu Hause gehen.
    Zuordnung über den Namen, damit auch später erstellte Trainingspläne die Bilder bekommen. */
-const files = import.meta.glob('./media/*.{svg,webp}', { eager: true, query: '?url', import: 'default' });
-const url = n => files[`./media/${n}.svg`] || files[`./media/${n}.webp`] || '';
+const files = import.meta.glob('./media/*.webp', { eager: true, query: '?inline', import: 'default' });
+const url = n => files[`./media/${n}.webp`] || '';
 
 /* re: passt auf den Übungsnamen · img: Bildpaar · cap: Beschriftung · bad: Fehlerbild + Text · warn: [falsch, besser] */
 const EX = [
@@ -35,9 +36,9 @@ const EX = [
     warn: [['Po hebt vom Sitz ab', 'An den Griffen festhalten, sonst weniger Gewicht'], ['Gewicht fallen lassen', 'Langsam ablassen'], ['Mit Schwung hochreißen', 'Ruhig strecken, oben kurz halten']] },
   { re: /schulterdrücken|schulterpresse/, img: 'schulter', cap: ['Start: Griffe auf Schulterhöhe', 'Arme fast gestreckt'], bad: ['schulter-x', 'Hohlkreuz, der Rücken löst sich von der Lehne'],
     warn: [['Hohlkreuz beim Drücken', 'Bauch anspannen, Rücken an der Lehne lassen'], ['Zu schwer, mit Schwung', 'Gewicht runter, gleichmäßig drücken'], ['Schultern ziehen zu den Ohren', 'Nacken lang lassen']] },
-  { re: /pallof|kabelzug seitlich/, img: 'pallof', cap: ['Von oben: Griff vor der Brust', 'Arme gerade nach vorne'], bad: ['pallof-x', 'Oberkörper dreht sich zum Gerät'],
+  { re: /pallof|kabelzug seitlich/, img: 'pallof', cap: ['Start: Griff vor der Brust', 'Arme gerade nach vorne'], bad: ['pallof-x', 'Oberkörper dreht sich zum Gerät'],
     warn: [['Oberkörper dreht sich mit dem Zug mit', 'Schultern bleiben gerade, Bauch fest'], ['Zu viel Gewicht', 'So leicht, dass nichts verdreht'], ['Knie durchgestreckt', 'Knie leicht gebeugt, fester Stand']] },
-  { re: /kniebeuge.*(bank|box|hantel)|goblet/, img: 'kniebeuge', swap: 1, cap: ['Start: aufrecht stehen', 'Bank nur kurz berühren'], note: 'Im Bild sind es zwei Hanteln an der Seite. Du hältst eine senkrecht vor der Brust.', bad: ['kniebeuge-x', 'Runder Rücken, Oberkörper kippt nach vorne'],
+  { re: /kniebeuge.*(bank|box|hantel)|goblet/, img: 'kniebeuge', cap: ['Start: aufrecht stehen', 'Bank nur kurz berühren'], bad: ['kniebeuge-x', 'Runder Rücken, Oberkörper kippt nach vorne'],
     warn: [['Rücken wird rund', 'Brust raus, Blick geradeaus, Po nach hinten'], ['Auf die Bank plumpsen', 'Langsam absetzen und gleich wieder hoch'], ['Fersen heben ab', 'Gewicht auf den ganzen Fuß, aus den Fersen drücken']] }
 ];
 const infoOf = name => EX.find(e => e.re.test(String(name).toLowerCase()));
@@ -45,8 +46,8 @@ const infoOf = name => EX.find(e => e.re.test(String(name).toLowerCase()));
 /** Bilder und Achtung-Hinweise, oder null, wenn es zur Übung keine gibt. */
 export function exMedia(name) {
   const e = infoOf(name); if (!e) return null;
-  const n = e.single ? ['1'] : e.swap ? ['2', '1'] : ['1', '2'];
-  return { pics: n.map((k, i) => ({ src: url(`${e.img}-${k}`), cap: e.cap[i] })), bad: { src: url(e.bad[0]), cap: e.bad[1] }, note: e.note || '', warn: e.warn };
+  const n = e.single ? ['1'] : ['1', '2'];
+  return { pics: n.map((k, i) => ({ src: url(`${e.img}-${k}`), cap: e.cap[i] })), bad: { src: url(e.bad[0]), cap: e.bad[1] }, warn: e.warn };
 }
 /** Übung für zu Hause? Eigene Wahl geht vor, sonst gelten reine Mattenübungen als Heimübung. */
 export const isHome = x => x.home ?? !!infoOf(x.name)?.home;
