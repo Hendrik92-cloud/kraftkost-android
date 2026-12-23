@@ -36,6 +36,14 @@ const EX = [
     warn: [['Po hebt vom Sitz ab', 'An den Griffen festhalten, sonst weniger Gewicht'], ['Gewicht fallen lassen', 'Langsam ablassen'], ['Mit Schwung hochreißen', 'Ruhig strecken, oben kurz halten']] },
   { re: /schulterdrücken|schulterpresse/, img: 'schulter', cap: ['Start: Griffe auf Schulterhöhe', 'Arme fast gestreckt'], bad: ['schulter-x', 'Hohlkreuz, der Rücken löst sich von der Lehne'],
     warn: [['Hohlkreuz beim Drücken', 'Bauch anspannen, Rücken an der Lehne lassen'], ['Zu schwer, mit Schwung', 'Gewicht runter, gleichmäßig drücken'], ['Schultern ziehen zu den Ohren', 'Nacken lang lassen']] },
+  { re: /seitheben/, img: 'seitheben', cap: ['Start: Arme neben dem Körper', 'Arme auf Schulterhöhe'], bad: ['seitheben-x', 'Schultern zu den Ohren, Arme zu hoch'],
+    warn: [['Schultern ziehen zu den Ohren', 'Nacken lang, nur bis auf Schulterhöhe heben'], ['Mit Schwung aus dem Rücken', 'Leichtere Hanteln, Oberkörper bleibt ruhig'], ['Arme fallen lassen', 'Langsam absenken']] },
+  { re: /trizeps/, img: 'trizeps', cap: ['Start: Unterarme waagerecht', 'Arme gestreckt'], bad: ['trizeps-x', 'Oberkörper kippt vor, der Rücken wird rund'],
+    warn: [['Mit dem Oberkörper nachdrücken', 'Aufrecht stehen, Bauch fest, sonst weniger Gewicht'], ['Ellbogen wandern nach vorne', 'Ellbogen bleiben am Körper'], ['Stange hochschnellen lassen', 'Langsam zurück, bis die Unterarme waagerecht sind']] },
+  { re: /bizeps/, img: 'bizeps', cap: ['Start: Arme lang', 'Hanteln vor der Schulter'], bad: ['bizeps-x', 'Mit Schwung, der Rücken löst sich von der Lehne'],
+    warn: [['Schwung holen, Hohlkreuz', 'Rücken bleibt an der Lehne, sonst weniger Gewicht'], ['Ellbogen gehen nach vorne', 'Oberarme bleiben neben dem Körper'], ['Hanteln fallen lassen', 'Doppelt so langsam runter wie hoch']] },
+  { re: /face.?pull|zug zum gesicht/, img: 'facepull', cap: ['Start: Arme lang', 'Seil neben die Ohren'], bad: ['facepull-x', 'Oberkörper lehnt sich nach hinten'],
+    warn: [['Nach hinten lehnen', 'Aufrecht stehen, Bauch fest, sonst weniger Gewicht'], ['Ellbogen hängen nach unten', 'Ellbogen bleiben etwa auf Schulterhöhe'], ['Schultern hochziehen', 'Schulterblätter nach hinten zusammen']] },
   { re: /pallof|kabelzug seitlich/, img: 'pallof', cap: ['Start: Griff vor der Brust', 'Arme gerade nach vorne'], bad: ['pallof-x', 'Oberkörper dreht sich zum Gerät'],
     warn: [['Oberkörper dreht sich mit dem Zug mit', 'Schultern bleiben gerade, Bauch fest'], ['Zu viel Gewicht', 'So leicht, dass nichts verdreht'], ['Knie durchgestreckt', 'Knie leicht gebeugt, fester Stand']] },
   { re: /kniebeuge.*(bank|box|hantel)|goblet/, img: 'kniebeuge', cap: ['Start: aufrecht stehen', 'Bank nur kurz berühren'], bad: ['kniebeuge-x', 'Runder Rücken, Oberkörper kippt nach vorne'],
@@ -51,3 +59,6 @@ export function exMedia(name) {
 }
 /** Übung für zu Hause? Eigene Wahl geht vor, sonst gelten reine Mattenübungen als Heimübung. */
 export const isHome = x => x.home ?? !!infoOf(x.name)?.home;
+
+/** Belastet gezielt den unteren Rücken und braucht danach einen Tag Pause. */
+export const isLowBack = x => /rückenstrecker|hyperextension/i.test(x.name);

@@ -4,12 +4,12 @@ import { $, esc, de, num, uid, iso, today, addDays, fmtDay, toast, armed, wdOf }
 import { askJSON, aiMsg, hasKey, registerJob } from './claude.js';
 import { listen, setTimer, buzz, scheduleTraining } from './native.js';
 import { showBridge } from './bridge.js';
-import { exMedia, isHome } from './uebungen.js';
+import { exMedia, isHome, isLowBack } from './uebungen.js';
 
 const setStr = w => `${w.sets} × ${w.reps}${w.kg ? ` · ${de(w.kg, 1)} kg` : ''}`;
 const sortKey = w => w.date + String(w.at).padStart(14, '0');
 export const lastOf = (name, real) => db.workouts
-  .filter(w => w.ex.toLowerCase() === String(name).toLowerCase() && !(real && w.deload))
+  .filter(w => w.ex.toLowerCase() === String(name).toLowerCase() && !(real && (w.deload || w.light)))
   .sort((a, b) => sortKey(b).localeCompare(sortKey(a)))[0];
 
 /* ---------- Planlogik ---------- */
@@ -42,16 +42,40 @@ function nextTarget(x, deload) {
   if ((lw.reps || 0) >= hi) return { kg: r25(lw.kg + (lw.kg >= 30 ? 2.5 : 1)), reps: lo, up: true };
   return { kg: lw.kg, reps: Math.min(hi, Math.max(lo, (lw.reps || lo) + 1)) };
 }
-function autoPlanDay(plan) {
-  const n = plan.days.length;
-  const W = db.workouts.filter(w => w.planDay != null && w.date <= S.day).sort((a, b) => sortKey(b).localeCompare(sortKey(a)));
-  const l = W[0]; if (!l) return 0;
-  if (l.date === S.day) return l.planDay % n;
-  return (l.planDay + 1) % n;
+/* ---------- Trainingsfolge und Zusatztag ---------- */
+/** Studio-Einträge, die zu diesem Plan gehören (nicht zu einem früheren). */
+const planLogs = plan => db.workouts.filter(w => w.planDay != null && !w.home && w.at >= (plan.createdAt || 0) && plan.days[w.planDay]);
+const regular = plan => plan.days.map((d, i) => i).filter(i => !plan.days[i].extra);
+const extraIdx = plan => plan.days.findIndex(d => d.extra);
+/** Nächster fester Tag der Reihe. Zusatztage verschieben die Reihe nicht. */
+function nextRegular(plan, until) {
+  const R = regular(plan);
+  const l = planLogs(plan).filter(w => w.date <= until && !plan.days[w.planDay].extra).sort((a, b) => sortKey(b).localeCompare(sortKey(a)))[0];
+  return l ? R[(R.indexOf(l.planDay) + 1) % R.length] : R[0];
 }
+/** Studio-Tage dieser Kalenderwoche vor dem angezeigten Tag. */
+const weekDays = () => { const mo = addDays(S.day, -wdOf(S.day)); return new Set(db.workouts.filter(w => !w.home && w.date >= mo && w.date < S.day).map(w => w.date)); };
+function autoPlanDay(plan) {
+  const now = planLogs(plan).filter(w => w.date === S.day).sort((a, b) => b.at - a.at)[0];
+  if (now) return now.planDay;
+  const ex = extraIdx(plan), wd = weekDays();
+  // Alle festen Trainings der Woche geschafft: einmal pro Woche den Zusatztag vorschlagen.
+  if (ex >= 0 && wd.size >= regular(plan).length && !planLogs(plan).some(w => w.planDay === ex && wd.has(w.date))) return ex;
+  return nextRegular(plan, S.day);
+}
+/** Unterer Rücken: nach jedem Training ein Tag Pause und höchstens zweimal in 7 Tagen. Gibt den Grund zurück oder null. */
+function backPause(x) {
+  if (!isLowBack(x)) return null;
+  const D = new Set(db.workouts.filter(w => isLowBack({ name: w.ex }) && w.date < S.day && w.date >= addDays(S.day, -6)).map(w => w.date));
+  if (D.has(addDays(S.day, -1))) return 'war gestern dran';
+  return D.size >= 2 ? 'war in den letzten 7 Tagen schon zweimal dran' : null;
+}
+/** Dieselbe Übung gestern schon gemacht: heute leichter. */
+const wasYesterday = x => db.workouts.some(w => low(w.ex) === low(x.name) && w.kg && w.date === addDays(S.day, -1));
 /* ---------- Studio und zu Hause, Training beenden ---------- */
 const low = s => String(s).toLowerCase();
 const doneOn = day => new Set(db.workouts.filter(w => w.date === day).map(w => low(w.ex)));
+const doneStudio = day => db.workouts.some(w => w.date === day && !w.home);
 const studioOf = d => d.exercises.filter(x => !isHome(x));
 /** Alle Heimübungen des Plans, jede nur einmal. */
 const homeList = plan => [...new Map(plan.days.flatMap(d => d.exercises).filter(isHome).map(x => [low(x.name), x])).values()];
@@ -64,20 +88,22 @@ function nextTrainDate(from) {
 /** Beendetes Training eines Tages; gilt nur, solange dafür auch Übungen eingetragen sind. */
 function sessionOf(plan, day) {
   const s = db.sessions[day];
-  return s && plan.days[s.planDay] && db.workouts.some(w => w.date === day && !w.home) ? s : null;
+  return s && (s.title || plan.days[s.planDay]) && db.workouts.some(w => w.date === day && !w.home) ? s : null;
 }
 function doneHTML(plan, s) {
-  const d = plan.days[s.planDay], done = doneOn(S.day), all = studioOf(d);
+  const old = !!s.title; // gehört zu einem früheren Plan
+  const d = old ? { title: s.title, exercises: [] } : plan.days[s.planDay], done = doneOn(S.day), all = studioOf(d).filter(x => done.has(low(x.name)) || !backPause(x));
   const left = all.filter(x => !done.has(low(x.name)));
   const W = db.workouts.filter(w => w.date === S.day && !w.home);
   const sets = W.reduce((n, w) => n + (w.sets || 0), 0), vol = W.reduce((n, w) => n + (w.sets || 0) * (w.reps || 0) * (w.kg || 0), 0);
-  const nx = (s.planDay + 1) % plan.days.length, nd = nextTrainDate(S.day);
+  const nx = nextRegular(plan, S.day), nd = nextTrainDate(S.day);
+  const nUeb = new Set(W.map(w => low(w.ex))).size;
   return `<h3>${S.day === today() ? 'Heute' : fmtDay(S.day)} · ${esc(d.title)}</h3>
     <h4>✓ Training beendet</h4>
-    <p>${all.length - left.length} von ${all.length} Übungen, ${de(sets)} Sätze${vol ? `, ${de(vol)} kg bewegt` : ''}.</p>
+    <p>${old ? `${nUeb} Übungen` : `${all.length - left.length} von ${all.length} Übungen`}, ${de(sets)} Sätze${vol ? `, ${de(vol)} kg bewegt` : ''}.</p>
     ${left.length ? `<p class="small muted"><b>Ausgelassen:</b> ${left.map(x => esc(x.name)).join(', ')}. Nichts nachholen, das kommt beim nächsten Mal wieder dran.</p>` : ''}
-    <p class="small muted"><b>Als Nächstes:</b> ${esc(dayLabel(plan, nx))}${nd ? `, geplant ${fmtDay(nd)}` : ''}</p>
-    <div class="actions"><button type="button" class="sm" id="tr-reopen">Doch weitertrainieren</button></div>`;
+    ${old ? '' : `<p class="small muted"><b>Als Nächstes:</b> ${esc(dayLabel(plan, nx))}${nd ? ` (geplant ${fmtDay(nd)})` : ''}.${extraIdx(plan) >= 0 && !d.extra ? ' Schaffst du es vorher noch mal, tipp an dem Tag auf „Zusatztag machen“.' : ''}</p>
+    <div class="actions"><button type="button" class="sm" id="tr-reopen">Doch weitertrainieren</button></div>`}`;
 }
 /** Wurde deutlich später angefangen als geplant, anbieten, die Planwochen ab dem ersten Training zu zählen. */
 function lateStart(plan) {
@@ -103,14 +129,16 @@ function renderPlan() {
   const ses = sessionOf(plan, S.day);
   if (ses) {
     v.innerHTML = doneHTML(plan, ses) + lateHTML(plan);
-    v.querySelector('#tr-reopen').onclick = () => { planSel = ses.planDay; delete db.sessions[S.day]; save(); };
+    const ro = v.querySelector('#tr-reopen'); if (ro) ro.onclick = () => { planSel = ses.planDay; delete db.sessions[S.day]; save(); };
     bindLate(v, plan);
     return;
   }
   const idx = planSel ?? autoPlanDay(plan); const d = plan.days[idx];
   const done = doneOn(S.day);
   const pSets = phaseSets(planPhase(plan, Math.max(1, planWeek(plan))));
-  const exs = d.exercises.map(x => ({ ...x, sets: pSets || x.sets })), list = exs.map((x, i) => ({ x, i })).filter(o => !isHome(o.x));
+  const exs = d.exercises.map(x => ({ ...x, sets: pSets || x.sets })), studio = exs.map((x, i) => ({ x, i })).filter(o => !isHome(o.x));
+  const paused = studio.filter(o => !done.has(low(o.x.name)) && backPause(o.x)), list = studio.filter(o => !paused.includes(o));
+  const ex = extraIdx(plan), reg = nextRegular(plan, S.day), wn = weekDays().size + (doneStudio(S.day) ? 1 : 0), soll = regular(plan).length;
   const wk = planWeek(plan), total = plan.weeks || 0;
   const ph = planPhase(plan, Math.max(1, wk)), deload = wk >= 1 && isDeload(ph);
   const isTrain = db.settings.trainDays.includes(wdOf(S.day));
@@ -118,14 +146,17 @@ function renderPlan() {
   const chips = [
     wk < 1 ? `<span class="chip t">Start ${fmtDay(plan.start)}</span>` : total ? `<span class="chip t">${wk > total ? 'Zyklus fertig' : `Woche ${wk}/${total}`}</span>` : '',
     ph && wk >= 1 ? `<span class="chip ${deload ? 'mute' : 't'}">${esc(ph.title)}</span>` : '',
-    wk >= 1 ? `<span class="chip ${isTrain ? 'ok' : 'mute'}">${isTrain ? 'Trainingstag' : 'Ruhetag'}</span>` : ''
+    wk >= 1 ? `<span class="chip ${isTrain ? 'ok' : 'mute'}">${isTrain ? 'Trainingstag' : 'Ruhetag'}</span>` : '',
+    wk >= 1 ? `<span class="chip ${wn >= soll ? 'ok' : 'mute'}">${wn} von ${soll} diese Woche${wn >= soll ? ' ✓' : ''}</span>` : ''
   ].join('');
   v.innerHTML = `<div class="actions between"><h3>${S.day === today() ? 'Heute' : fmtDay(S.day)} · ${esc(plan.name || 'Dein Plan')}</h3></div>
   <div><h4>${esc(d.title)}</h4><div class="chips">${chips}</div>${d.focus ? `<p class="small muted" style="margin-top:6px">${esc(d.focus)}</p>` : ''}</div>
   ${ph?.note && wk >= 1 ? `<p class="small muted">${esc(ph.note)}</p>` : ''}
   ${wk > total && total ? '<p class="small">Zeit für einen neuen Plan. Unten erstellen, deine bisherigen Gewichte fließen ein.</p>' : ''}
   <div class="progress"><div class="bar"><div class="fill" style="width:${nAll ? nDone / nAll * 100 : 0}%"></div></div><span>${nDone} von ${nAll} erledigt</span></div>
-  <div>${list.map(o => exHTML(o.x, o.i, nextTarget(o.x, deload))).join('') || '<p class="small muted">An diesem Tag sind alle Übungen für zu Hause, siehe unten.</p>'}</div>
+  ${ex >= 0 && !nDone ? `<div class="actions"><button type="button" class="sm" id="tr-extra">${d.extra ? `Lieber ${esc(plan.days[reg].title.split(/[–-]/)[0].trim())} machen` : '+ Zusatztag machen'}</button></div>` : ''}
+  <div>${list.map(o => exHTML(o.x, o.i, nextTarget(o.x, deload || wasYesterday(o.x)))).join('') || '<p class="small muted">An diesem Tag sind alle Übungen für zu Hause, siehe unten.</p>'}</div>
+  ${paused.map(o => `<p class="small muted"><b>${esc(o.x.name)}: heute Pause.</b> Der untere Rücken ${backPause(o.x)}. Das reicht, er wird in der Pause stärker.</p>`).join('')}
   ${nDone ? `<button type="button" class="primary block" id="tr-end">Training beenden</button>${nDone < nAll ? `<p class="small muted">${nAll - nDone === 1 ? 'Eine Übung ist' : `${nAll - nDone} Übungen sind`} noch offen. Du kannst trotzdem beenden.</p>` : ''}` : ''}
   ${lateHTML(plan)}
   ${plan.days.length > 1 ? `<div class="actions"><span class="small muted">Anderer Tag:</span><div class="filter">${plan.days.map((x, i) => `<button type="button" data-pday="${i}" aria-pressed="${i === idx}">${esc(x.title.split(/[–-]/)[0].trim() || 'Tag ' + (i + 1))}</button>`).join('')}</div></div>` : ''}
@@ -134,6 +165,7 @@ function renderPlan() {
   const ps = v.querySelector('#plan-start');
   if (ps) ps.onchange = () => { if (ps.value) { plan.start = ps.value; save(); toast('Start auf ' + fmtDay(ps.value) + ' gesetzt'); } };
   v.querySelectorAll('[data-pday]').forEach(b => b.onclick = () => { planSel = +b.dataset.pday; renderPlan(); });
+  const xb = v.querySelector('#tr-extra'); if (xb) xb.onclick = () => { planSel = d.extra ? reg : ex; adj = null; renderPlan(); };
   const end = v.querySelector('#tr-end');
   if (end) end.onclick = () => {
     adj = null; stopRest(); db.sessions[S.day] = { at: Date.now(), planDay: idx }; save(); toast('✓ Training beendet');
@@ -166,13 +198,14 @@ function renderHome() {
 
 /** Knöpfe der Übungszeilen. scope „h“ = Karte „Zu Hause“. */
 function bindEx(v, exs, idx, deload, scope = 's') {
+  const light = x => deload || (scope === 's' && wasYesterday(x));
   // Ein Tipp: Ziel von heute übernehmen. Beim ersten Mal (noch kein Gewicht) direkt anpassen lassen.
   v.querySelectorAll('[data-done]').forEach(b => b.onclick = () => {
-    const i = +b.dataset.done, x = exs[i], tg = nextTarget(x, deload);
+    const i = +b.dataset.done, x = exs[i], li = light(x), tg = nextTarget(x, li);
     if (!tg) { openAdj(i, x, tg, scope); return; }
-    logEx(x.name, x.sets || 3, tg.reps, tg.kg, idx, deload);
+    logEx(x.name, x.sets || 3, tg.reps, tg.kg, idx, deload, li);
   });
-  v.querySelectorAll('[data-adj]').forEach(b => b.onclick = () => { const i = +b.dataset.adj; if (adj?.i === i && adj.scope === scope) { adj = null; redraw(); } else openAdj(i, exs[i], nextTarget(exs[i], deload), scope); });
+  v.querySelectorAll('[data-adj]').forEach(b => b.onclick = () => { const i = +b.dataset.adj; if (adj?.i === i && adj.scope === scope) { adj = null; redraw(); } else openAdj(i, exs[i], nextTarget(exs[i], light(exs[i])), scope); });
   v.querySelectorAll('[data-undo]').forEach(b => b.onclick = () => { db.workouts = db.workouts.filter(w => w.id !== b.dataset.undo); save(); toast('Rückgängig gemacht'); });
   v.querySelectorAll('[data-step]').forEach(b => b.onclick = () => {
     const [k, delta] = b.dataset.step.split(':'); const step = Number(delta);
@@ -183,7 +216,7 @@ function bindEx(v, exs, idx, deload, scope = 's') {
   const kgIn = v.querySelector('#adj-kg'); if (kgIn) kgIn.onchange = () => { adj.kg = num(kgIn.value) || 0; };
   v.querySelectorAll('[data-adjsave]').forEach(b => b.onclick = () => {
     const x = exs[adj.i], a = adj; const kg = num($('#adj-kg')?.value) ?? a.kg; adj = null;
-    logEx(x.name, a.sets, a.reps, kg || 0, idx, deload);
+    logEx(x.name, a.sets, a.reps, kg || 0, idx, deload, light(x));
   });
   v.querySelectorAll('[data-move]').forEach(b => b.onclick = () => {
     const x = exs[+b.dataset.move], to = !isHome(x); adj = null;
@@ -202,10 +235,10 @@ function openAdj(i, x, tg, scope) {
   adj = { i, scope, sets: x.sets || 3, reps: tg?.reps || repRange(x.reps)[0], kg: tg?.kg ?? lw?.kg ?? 0, first: !tg };
   redraw();
 }
-function logEx(ex, sets, reps, kg, planDay, deload) {
+function logEx(ex, sets, reps, kg, planDay, deload, light) {
   const w = { id: uid(), at: Date.now(), date: S.day, ex, sets, reps, kg };
   if (planDay == null) w.home = true; else w.planDay = planDay;
-  if (deload) w.deload = true;
+  if (deload) w.deload = true; else if (light) w.light = true; // zählt nicht als neues Arbeitsgewicht
   db.workouts.push(w); save();
   toast(`✓ ${ex}: ${sets} × ${reps}${kg ? ' · ' + de(kg, 2) + ' kg' : ''}`);
 }
@@ -371,17 +404,26 @@ Form: {"art":"trainingsplan","name":"kurzer Planname","wochen":10,"phasen":[{"wo
 
 const str = v => String(v || '');
 const arr = v => (Array.isArray(v) ? v.map(String).filter(Boolean) : []);
+/** Trainings des bisherigen Plans abschließen und benennen, damit der neue Plan sie nicht falsch zuordnet. */
+function closeOldPlan() {
+  const p = db.plan; if (!p) return;
+  planLogs(p).forEach(w => {
+    const s = db.sessions[w.date] ||= { at: w.at, planDay: w.planDay };
+    s.title ||= p.days[s.planDay]?.title || 'Training';
+  });
+}
 /** Übernimmt einen Plan aus der Claude-Antwort. Gibt false zurück, wenn es keiner ist. */
 export function applyPlan(r, meta) {
   const daysArr = (r.tage || []).map(t => ({
-    title: str(t.titel), focus: str(t.fokus),
+    title: str(t.titel), focus: str(t.fokus), ...(t.zusatz ? { extra: true } : {}),
     exercises: (t.uebungen || []).map(u => ({
       name: str(u.name), sets: num(u.saetze) || 3, reps: String(u.wdh || '10'), tip: str(u.hinweis),
       how: { muscles: str(u.muskeln), setup: str(u.einstellen), steps: arr(u.ablauf), breath: str(u.atmung), mistakes: arr(u.fehler), start: str(u.startgewicht), alt: str(u.alternative) }
     })).filter(u => u.name)
   })).filter(t => t.exercises.length);
   if (!daysArr.length) return false;
-  const days = daysArr.length;
+  const days = daysArr.filter(d => !d.extra).length; if (!days) return false;
+  closeOldPlan();
   db.plan = {
     name: str(r.name) || 'Dein Plan', goal: meta.goal, daysPerWeek: days, level: meta.level, time: meta.time, notes: meta.notes, start: meta.start, days: daysArr,
     weeks: Math.max(4, Math.min(16, num(r.wochen) || 10)),
@@ -392,7 +434,7 @@ export function applyPlan(r, meta) {
     db.settings.trainDays = defaultTrainDays(days);
     scheduleTraining(db.settings.trainDays, db.settings.trainTime, db.settings.remind).catch(() => {});
   }
-  planSel = 0; restTotal = 0; $('#plan-setup').open = false; $('#p-hint').textContent = '';
+  planSel = null; restTotal = 0; $('#plan-setup').open = false; $('#p-hint').textContent = '';
   save(); toast('Trainingsplan gespeichert');
   $('#plan-view').scrollIntoView({ behavior: 'smooth' });
   return true;

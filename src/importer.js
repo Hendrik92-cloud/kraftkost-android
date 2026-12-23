@@ -60,7 +60,7 @@ function removeOldShopping(list) {
 
 const metaFrom = t => ({
   goal: t.ziel || 'Abnehmen und straffen', level: t.erfahrung || '', time: t.zeit || '60 min',
-  notes: t.notizen || '', start: /^\d{4}-\d{2}-\d{2}$/.test(t.start || '') ? t.start : today()
+  notes: t.notizen || db.plan?.notes || '', start: /^\d{4}-\d{2}-\d{2}$/.test(t.start || '') ? t.start : today()
 });
 const isTraining = j => j.art === 'trainingsplan' || (Array.isArray(j.tage) && j.tage[0]?.uebungen);
 const isMeal = j => j.art === 'wochenplan' || (Array.isArray(j.tage) && j.tage[0]?.mahlzeiten);

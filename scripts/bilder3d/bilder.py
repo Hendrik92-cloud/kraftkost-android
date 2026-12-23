@@ -352,6 +352,68 @@ def schraegbank_2(): return schraeg((-.36, 1.29, .20))
 @bild
 def schraegbank_x(): return schraeg((-.36, 1.20, .28), True)
 
+# ---------- Seitheben ----------
+def seit(h, x=False):
+    z = Szene((0, .92), 5.2, 14, .16); up = h[0] > 1.1
+    z.mensch((0, .90), 90, 0, 90, hand=(.04, h[0], h[1]), fuss=(0, .085, .15), knie=(1, 0, .1), ell=(-.5, -1, .6) if not up else (-.6, -.3, 0), schulter=.05 if x else 0)
+    u = (0, -.35, 1) if up else (0, -1, .1); n = ln(u)
+    for q in (1, -1):
+        m = (.04, h[0] + .042 * u[1] / n, q * (h[1] + .042 * u[2] / n))
+        z.rc('steel', add(m, (1, 0, 0), -.10), add(m, (1, 0, 0), .10), .016)
+        for e in (-.10, .10): z.rc('iron', add(m, (1, 0, 0), e - .015), add(m, (1, 0, 0), e + .015), .05)
+    if x:
+        for q in (1, -1): z.rc('red', (.12, 1.50, q * .27), (.12, 1.70, q * .27), .018); z.rc('red', (.12, 1.71, q * .27), (.12, 1.64, q * .33), .018); z.rc('red', (.12, 1.71, q * .27), (.12, 1.64, q * .21), .018)
+    return z
+@bild
+def seitheben_1(): return seit((.86, .27))
+@bild
+def seitheben_2(): return seit((1.34, .70))
+@bild
+def seitheben_x(): return seit((1.66, .62), True)
+
+# ---------- Trizepsdrücken am Kabel ----------
+def trizeps(h, t=86, b=0, x=False, ell=(-1, -.35, .1)):
+    z = Szene((.28, 1.0), 6.0, 62, .18); turm(z, .86, h=2.0, weg=0 if h[1] > 1.0 else .16); p = .36
+    z.rohr((.86, 2.0, 0), (p, 2.0, 0), r=.034); z.cyl('iron', (p, 1.95, 0), .05, .02); z.rohr((p, 1.92, 0), (h[0], h[1] + .02, 0), m='iron', r=.007); z.rohr((h[0], h[1], -.20), (h[0], h[1], .20), m='steel', r=.017)
+    z.mensch((0, .90), t, b, t + 2, hand=(h[0] - .03, h[1] + .02, .13), fuss=(.02, .085, .14), knie=(1, 0, .1), ell=ell, mark=x)
+    if x: z.pfeil((-.30, 1.42), (.0, 1.30), .30)
+    return z
+@bild
+def trizeps_1(): return trizeps((.29, 1.20))
+@bild
+def trizeps_2(): return trizeps((.24, .86))
+@bild
+def trizeps_x(): return trizeps((.36, .84), 58, -.10, True, (-.2, .5, 1))
+
+# ---------- Bizepscurls sitzend ----------
+def bizeps(h, x=False):
+    z = Szene((.02, .74), 4.9, 50); sitz(z)
+    z.mensch((0 if not x else .05, .545), 95 if not x else 101, 0 if not x else .12, 92, hand=h, fuss=(.46, .085, .17), knie=(1, 1, .1), ell=(-.5, -1, .1), mark=x)
+    for q in (1, -1): hantel(z, (h[0] + .02, h[1] + (.04 if h[1] > .8 else -.04), q * h[2]))
+    if x: z.pfeil((-.36, .80), (-.12, .80), .30)
+    return z
+@bild
+def bizeps_1(): return bizeps((-.02, .52, .33))
+@bild
+def bizeps_2(): return bizeps((.20, .98, .30))
+@bild
+def bizeps_x(): return bizeps((.22, 1.02, .30), True)
+
+# ---------- Face Pull ----------
+def facepull(h, t=90, b=0, x=False):
+    z = Szene((.38, .98), 6.1, 56, .2); turm(z, .98, h=1.9, weg=0 if h[2] < .1 else .2); z.rohr((.88, .1, 0), (.88, 1.85, 0), m='steel', r=.018)
+    y = 1.58; z.cyl('iron', (.86, y, 0), .05, .03); k = (h[0] + .20, (h[1] + y) / 2, 0); z.rohr((.86, y, 0), k, m='iron', r=.008)
+    for q in (1, -1): z.rohr(k, (h[0], h[1], q * h[2]), m='pad', r=.014)
+    z.mensch((0, .90), t, b, t if not x else 100, hand=(h[0], h[1], h[2]), fuss=(.02, .085, .15), knie=(1, 0, .1), ell=(-.4, -.1, 1), mark=x)
+    if x: z.pfeil((.02, 1.80), (-.30, 1.72), .0)
+    return z
+@bild
+def facepull_1(): return facepull((.50, 1.46, .07))
+@bild
+def facepull_2(): return facepull((.16, 1.56, .27))
+@bild
+def facepull_x(): return facepull((.02, 1.46, .25), 114, .08, True)
+
 if __name__ == '__main__':
     a = sys.argv[1:]; klein = '--klein' in a; a = [q for q in a if q[0] != '-']; out = os.environ.get('ZIEL', ZIEL); os.makedirs(out, exist_ok=True)
     EXE = os.path.join(tempfile.gettempdir(), 'kk-render'); subprocess.run(['gcc', '-O3', '-march=native', '-ffast-math', '-w', '-o', EXE, HIER + '/render.c', '-lm', '-lpthread'], check=True)
